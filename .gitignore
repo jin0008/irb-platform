@@ -1,0 +1,12 @@
+# 비밀값 — 저장소에 넣지 말 것 (CLAUDE.md "저장소 제외")
+irb/config.php
+ai/config.php
+# 첨부 · 업로드 · AI 저장소 (실데이터)
+irb_data/
+uploads/
+ai/storage/
+# DB 덤프 (모의 데이터 irb/sql/*.sql 은 커밋)
+*.dump
+*.sql.gz
+backup*.sql
+.DS_Store

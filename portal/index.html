@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>연구지원 포털 — 중앙대학교광명병원 · IRB · eCRF · 연구비 · DRB · AI 심의</title>
+<meta name="description" content="한 계정으로 IRB 심의, eCRF 자료 수집, 연구비 관리까지. 중앙대학교광명병원 연구지원 포털.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+.mn .sh{margin-bottom:18px}.mnbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}.mnseg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}.mnseg button{border:0;background:none;padding:8px 14px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--sub)}.mnseg button.on{background:var(--nav);color:#fff}.mnseg small{opacity:.7}
+.mnt{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}.mnt th{font-size:12.5px;color:var(--sub);text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);background:#fafbfe}.mnt td{padding:12px 14px;border-bottom:1px solid #eef1f6;vertical-align:middle}.mnt tr:last-child td{border-bottom:0}.mnt td a.tt{color:var(--ink);text-decoration:none;font-weight:700}.mnt td a.tt:hover{text-decoration:underline}.mnt .sm{font-size:12px;color:var(--sub);margin-top:2px}.mnd{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:5px}
+.mnc{display:block;border:1px solid color-mix(in srgb,var(--c) 30%,#fff);background:color-mix(in srgb,var(--c) 7%,#fff);border-radius:10px;padding:7px 10px;font-size:13px;color:var(--ink);text-decoration:none;line-height:1.35}.mnc:hover{border-color:var(--c)}.mnc.none{background:#fff;border-style:dashed;border-color:#d5dbe6;color:#9aa3b5}.mnc.none:hover{color:var(--c);border-color:var(--c)}.mnc.hot{border-color:#e08a2c;background:#fff6ea}
+.mncards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.mncd{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px}.mncd h3{margin:0;font-size:16px;line-height:1.4}.mncd h3 a{color:var(--ink);text-decoration:none}.mntabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:auto}.mntabs a{border-top:3px solid var(--c);background:color-mix(in srgb,var(--c) 7%,#fff);border-radius:8px;padding:7px 8px;text-decoration:none;min-width:0}.mntabs a b{display:block;font-size:12.5px;color:var(--c)}.mntabs a span{display:block;font-size:11.5px;color:#445;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mntabs a.none{background:#f7f8fb;border-top-color:#d5dbe6}.mntabs a.none span{color:#9aa3b5}.mntabs a.hot{background:#fff3e4}
+.mnst{font-size:12px;padding:3px 9px;border-radius:12px;background:#eef2fa;color:#3a4766;white-space:nowrap}.mnmore{margin-top:12px;text-align:center}.mnmore a{color:var(--irb);font-weight:600;text-decoration:none}
+@media(max-width:900px){.mnt .hm{display:none}}
+.dmo{grid-column:1/-1;margin-top:4px;padding-top:12px;border-top:1px dashed rgba(255,255,255,.3);font-size:12.5px;color:#fff}.dmo span{opacity:.7;margin-left:6px}.dmo div{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.dmo button{text-align:left;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);border-radius:8px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer;color:rgba(255,255,255,.75)}.dmo button b{color:#fff;margin-right:6px}.dmo button:hover{background:rgba(255,255,255,.18)}@media(max-width:700px){.dmo div{grid-template-columns:1fr 1fr}}
+:root{--ink:#121c33;--sub:#5b6680;--line:#e2e7f0;--bg:#f4f6fb;--irb:#2a5be0;--ecrf:#0f9384;--fund:#6a48d6;--drb:#c25a1c;--ai:#0e7c86;--deid:#5b3fc4;--nav:#0c1a3d}
+*{box-sizing:border-box}html{scroll-behavior:smooth}html,body{margin:0}body{font-family:'Pretendard Variable',Pretendard,'Malgun Gothic',system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-x:hidden}
+a{color:inherit}
+/* 상단 바 */
+.top{position:fixed;inset:0 0 auto 0;z-index:30;transition:background .25s,box-shadow .25s,backdrop-filter .25s}
+.top.s{background:rgba(255,255,255,.82);backdrop-filter:saturate(1.4) blur(12px);box-shadow:0 1px 0 rgba(20,40,90,.08)}
+.tb{max-width:1180px;margin:0 auto;padding:14px 22px;display:flex;align-items:center;gap:18px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.3px;color:#fff;text-decoration:none;transition:color .25s}.top.s .logo{color:var(--ink)}
+.logo i{width:30px;height:30px;border-radius:9px;background:conic-gradient(from 210deg,var(--irb),var(--ecrf),var(--fund),var(--irb));display:grid;place-items:center;box-shadow:0 4px 14px rgba(42,91,224,.35)}.logo i::after{content:'';width:12px;height:12px;border-radius:50%;background:#fff}
+.logo small{display:block;font-weight:500;font-size:11.5px;opacity:.75}
+.nv{display:flex;gap:4px;margin-left:12px}.nv a{color:rgba(255,255,255,.85);text-decoration:none;font-size:14px;font-weight:600;padding:7px 11px;border-radius:9px;transition:.2s}.nv a:hover{background:rgba(255,255,255,.12);color:#fff}
+.top.s .nv a{color:#4a5570}.top.s .nv a:hover{background:#eef2f9;color:var(--ink)}
+.who{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13.5px;color:#fff}.top.s .who{color:var(--ink)}.who .nm{text-align:right;line-height:1.3}.who small{display:block;opacity:.7;font-size:12px}
+.pill{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:20px;padding:8px 15px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;text-decoration:none;transition:.2s}.pill:hover{background:rgba(255,255,255,.22)}
+.top.s .pill{border-color:#d4dbe8;background:#fff;color:var(--ink)}.top.s .pill:hover{background:#f1f4fa}
+.pill.p{background:#fff;color:#1b3f9e;border-color:#fff}.top.s .pill.p{background:var(--irb);color:#fff;border-color:var(--irb)}
+/* 히어로 */
+.hero{position:relative;min-height:640px;background:radial-gradient(1200px 600px at 80% -10%,#2c5ad8 0%,transparent 60%),radial-gradient(900px 500px at 10% 110%,#0f7f88 0%,transparent 55%),linear-gradient(160deg,#0a1636,#132b66 55%,#1b2f78);color:#fff;overflow:hidden}
+#net{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+.hw{position:relative;max-width:1180px;margin:0 auto;padding:130px 22px 80px;display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}
+.eyb{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:.08em;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:6px 12px}.eyb b{width:7px;height:7px;border-radius:50%;background:#5ef0c9;box-shadow:0 0 0 0 rgba(94,240,201,.7);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(94,240,201,0)}100%{box-shadow:0 0 0 0 rgba(94,240,201,0)}}
+.hero h1{font-size:52px;line-height:1.16;letter-spacing:-1.4px;margin:18px 0 16px;font-weight:800}
+.rot{display:inline-block;position:relative;white-space:nowrap;vertical-align:bottom;transition:width .45s cubic-bezier(.2,.8,.2,1)}.rot span{color:transparent;background:linear-gradient(90deg,#8fb4ff,#6ff0d2,#c7b2ff);-webkit-background-clip:text;background-clip:text;padding-bottom:.08em}
+.rot span{display:inline-block;animation:rotin .6s cubic-bezier(.2,.8,.2,1)}@keyframes rotin{from{opacity:0;transform:translateY(.4em);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.hero p.lead{font-size:18px;line-height:1.75;color:rgba(255,255,255,.82);max-width:560px;margin:0}
+.hcta{display:flex;gap:10px;margin-top:28px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:14px;padding:14px 22px;font:inherit;font-size:15.5px;font-weight:800;cursor:pointer;text-decoration:none;transition:transform .15s,box-shadow .2s,background .2s}
+.btn.w{background:#fff;color:#16337f;box-shadow:0 10px 30px rgba(0,0,0,.25)}.btn.w:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(0,0,0,.3)}
+.btn.g{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.3)}.btn.g:hover{background:rgba(255,255,255,.18)}
+.trust{display:flex;gap:18px;margin-top:30px;font-size:13px;color:rgba(255,255,255,.72);flex-wrap:wrap}.trust span{display:flex;align-items:center;gap:6px}.trust svg{color:#6ff0d2}
+/* 궤도 */
+.orbit{position:relative;width:420px;height:420px;margin:0 auto}
+.orbit .ring{position:absolute;inset:0;border-radius:50%;border:1px dashed rgba(255,255,255,.22)}.orbit .ring.r2{inset:62px;border-style:solid;border-color:rgba(255,255,255,.1)}
+.core{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff 0%,#dfe8ff 45%,#b9c9f5 100%);color:#16337f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;box-shadow:0 0 0 12px rgba(255,255,255,.06),0 0 80px rgba(140,180,255,.55);font-weight:800;font-size:16px;line-height:1.3}
+.core small{display:block;font-size:11.5px;font-weight:600;color:#5a6ea8}
+.sat{position:absolute;left:50%;top:50%;width:0;height:0;animation:spin 26s linear infinite}.sat.b{animation-delay:-6.5s}.sat.c{animation-delay:-13s}.sat.d{animation-delay:-19.5s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sat a{position:absolute;left:-52px;top:-262px;width:104px;height:104px;border-radius:28px;display:grid;place-items:center;text-decoration:none;color:#fff;font-weight:800;font-size:14px;background:var(--c);box-shadow:0 12px 30px rgba(0,0,0,.35);animation:spin 26s linear infinite reverse;animation-delay:inherit;transition:filter .2s}
+.sat a:hover{filter:brightness(1.15)}.sat a div{display:flex;flex-direction:column;align-items:center;gap:6px}
+.orbit:hover .sat,.orbit:hover .sat a{animation-play-state:paused}
+/* 숫자 */
+.stats{position:relative;max-width:1180px;margin:-46px auto 0;padding:0 22px;z-index:3}
+.stw{background:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(20,40,90,.12);display:grid;grid-template-columns:repeat(4,1fr);overflow:hidden}
+.stw div{padding:22px 24px;border-right:1px solid var(--line)}.stw div:last-child{border:0}.stw b{display:block;font-size:34px;font-weight:800;letter-spacing:-1px;background:linear-gradient(90deg,var(--irb),var(--fund));-webkit-background-clip:text;background-clip:text;color:transparent}.stw span{font-size:13.5px;color:var(--sub)}
+/* 섹션 */
+section.sc{max-width:1180px;margin:0 auto;padding:90px 22px 10px}
+.sh{text-align:center;margin-bottom:34px}.sh .k{font-size:12.5px;font-weight:800;letter-spacing:.14em;color:var(--irb);text-transform:uppercase}.sh h2{font-size:36px;letter-spacing:-1px;margin:10px 0 8px;line-height:1.25}.sh p{color:var(--sub);margin:0;font-size:16px}
+/* 카드 */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;perspective:1200px}@media(max-width:1100px){.cards{grid-template-columns:repeat(2,1fr)}}
+.card{--mx:50%;--my:50%;position:relative;background:#fff;border:1px solid var(--line);border-radius:24px;padding:28px 24px 22px;display:flex;flex-direction:column;gap:11px;text-decoration:none;color:inherit;overflow:hidden;min-height:360px;transform-style:preserve-3d;transition:transform .18s ease-out,box-shadow .25s,border-color .25s}
+.card::before{content:'';position:absolute;inset:0;background:radial-gradient(420px circle at var(--mx) var(--my),color-mix(in srgb,var(--c) 14%,transparent),transparent 45%);opacity:0;transition:opacity .25s;pointer-events:none}
+.card:hover::before{opacity:1}.card::after{content:'';position:absolute;inset:0 0 auto 0;height:5px;background:var(--c)}
+.card.s-go,.card.s-login{cursor:pointer}.card.s-go:hover,.card.s-login:hover{box-shadow:0 24px 50px rgba(20,40,90,.16);border-color:color-mix(in srgb,var(--c) 40%,#fff)}
+.ci{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c);transform:translateZ(30px)}
+.card h3{margin:4px 0 0;font-size:25px;letter-spacing:-.5px;transform:translateZ(24px)}.card h3 small{font-size:13.5px;font-weight:600;color:var(--sub);margin-left:7px}
+.card p{margin:0;color:var(--sub);font-size:14.5px;line-height:1.7}
+.card ul{margin:4px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px;font-size:14px}.card li{display:flex;gap:8px;align-items:flex-start}.card li svg{flex:none;color:var(--c);margin-top:3px}
+.cta{margin-top:auto;display:flex;align-items:center;justify-content:space-between;padding-top:14px;border-top:1px dashed var(--line)}
+.go-b{display:inline-flex;align-items:center;gap:6px;border-radius:12px;padding:10px 16px;font-size:14.5px;font-weight:800;background:var(--c);color:#fff;transition:gap .2s}.card:hover .go-b{gap:10px}
+.st{font-size:12px;font-weight:700;border-radius:12px;padding:4px 10px;background:#eef2f8;color:#55607a}.st.ok{background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c)}
+.card.s-off,.card.s-norole{background:#fafbfd}.card.s-off .ci,.card.s-norole .ci{filter:grayscale(1);opacity:.55}.card.s-off h3,.card.s-norole h3{color:#7a8499}.card.s-off .go-b,.card.s-norole .go-b{background:#c9d0dc}
+/* 여정 */
+.jr{display:grid;grid-template-columns:330px 1fr;gap:26px;align-items:stretch}
+.steps{display:flex;flex-direction:column;gap:6px}
+.stp{position:relative;display:flex;gap:12px;align-items:flex-start;text-align:left;border:1px solid transparent;background:transparent;border-radius:16px;padding:12px 14px;font:inherit;cursor:pointer;color:var(--sub);transition:.2s}
+.stp .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:#e9eef7;color:#55607a;transition:.2s}
+.stp b{display:block;color:var(--ink);font-size:15px}.stp small{font-size:12.5px}
+.stp .bar{position:absolute;left:14px;right:14px;bottom:5px;height:3px;border-radius:2px;background:transparent;overflow:hidden}.stp.on .bar{background:#e6ebf4}.stp.on .bar i{display:block;height:100%;width:0;background:var(--c)}
+.stp.on{background:#fff;border-color:var(--line);box-shadow:0 8px 22px rgba(20,40,90,.07)}.stp.on .n{background:var(--c);color:#fff}
+.stage{background:#fff;border:1px solid var(--line);border-radius:24px;padding:26px;min-height:420px;display:flex;flex-direction:column;box-shadow:0 18px 40px rgba(20,40,90,.06);position:relative;overflow:hidden}
+.stage .tg{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff);border-radius:10px;padding:4px 10px;align-self:flex-start}
+.stage h3{font-size:24px;margin:10px 0 6px;letter-spacing:-.5px}.stage>p{margin:0 0 16px;color:var(--sub);line-height:1.7}
+.mock{flex:1;border-radius:16px;background:#f6f8fc;border:1px solid #e6ebf3;padding:16px;position:relative;overflow:hidden}
+.mock .win{display:flex;gap:5px;margin-bottom:12px}.mock .win i{width:9px;height:9px;border-radius:50%;background:#d5dbe6}
+.fade{animation:fadeup .5s cubic-bezier(.2,.8,.2,1)}@keyframes fadeup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* mock 요소 */
+.row2{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e6ebf3;border-radius:11px;padding:9px 12px;margin-bottom:7px;font-size:13px;opacity:0;animation:fadeup .45s forwards}
+.chk{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c);flex:none}
+.tag{font-size:11px;font-weight:700;border-radius:8px;padding:2px 8px;background:#eef2f8;color:#55607a;margin-left:auto}.tag.ok{background:#e4f6ec;color:#1b7a43}.tag.w{background:#fff3dc;color:#8a5a00}
+.hash{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#7a86a0}
+.prog{height:8px;border-radius:5px;background:#e6ebf3;overflow:hidden;margin:6px 0 2px}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 50%,#fff));transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.chart{display:flex;align-items:flex-end;gap:8px;height:110px;margin-top:8px}.chart i{flex:1;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 40%,#fff));height:0;transition:height .9s cubic-bezier(.2,.8,.2,1)}
+.qr{width:86px;height:86px;border-radius:10px;background:#fff;border:1px solid #e6ebf3;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:7px;flex:none}.qr i{border-radius:1px;background:#1c2540}.qr i.o{background:transparent}
+.scan{position:absolute;left:0;right:0;height:2px;background:var(--c);box-shadow:0 0 12px var(--c);animation:scan 1.8s ease-in-out infinite}@keyframes scan{0%,100%{top:8%}50%{top:88%}}
+/* 신뢰 */
+.sec4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.tr{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;transition:transform .2s,box-shadow .2s}.tr:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(20,40,90,.1)}
+.tr .ti{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:#eef3ff;color:var(--irb);margin-bottom:12px}.tr b{display:block;font-size:16px;margin-bottom:6px}.tr span{font-size:13.5px;color:var(--sub);line-height:1.65}
+/* 로그인 */
+.lgw{max-width:1180px;margin:0 auto;padding:80px 22px 20px}
+.login{border-radius:26px;padding:34px;display:grid;grid-template-columns:1fr 1.15fr;gap:30px;align-items:center;background:radial-gradient(600px 300px at 100% 0%,rgba(106,72,214,.35),transparent 60%),linear-gradient(135deg,#122a66,#1d3f9a);color:#fff;box-shadow:0 24px 60px rgba(20,40,110,.28)}
+.login h3{margin:0 0 8px;font-size:28px;letter-spacing:-.6px}.login p{margin:0;color:rgba(255,255,255,.78);line-height:1.7}
+.lf{display:grid;grid-template-columns:1fr 1fr auto;gap:10px}.lf input{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;border-radius:12px;padding:14px 14px;font:inherit;font-size:15px}.lf input::placeholder{color:rgba(255,255,255,.6)}.lf input:focus{outline:none;border-color:#fff;background:rgba(255,255,255,.16)}
+.lnks{grid-column:1/-1;font-size:13px;display:flex;gap:16px;flex-wrap:wrap}.lnks a{color:rgba(255,255,255,.85)}.err{grid-column:1/-1;color:#ffc4b8;font-size:13.5px}
+.welcome{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}.welcome .q{display:flex;gap:10px;flex-wrap:wrap}
+/* FAQ */
+.faq{max-width:860px;margin:0 auto}.faq details{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}.faq summary{list-style:none;cursor:pointer;padding:18px 22px;font-weight:700;font-size:15.5px;display:flex;justify-content:space-between;align-items:center}.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+';font-size:22px;color:var(--irb);transition:transform .2s}.faq details[open] summary::after{transform:rotate(45deg)}.faq details p{margin:0;padding:0 22px 18px;color:var(--sub);line-height:1.75;font-size:14.5px}
+footer{margin-top:80px;background:var(--nav);color:rgba(255,255,255,.7)}.ft{max-width:1180px;margin:0 auto;padding:26px 22px;font-size:13px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+/* 등장 */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+@media(max-width:980px){.hw{grid-template-columns:1fr;padding-top:110px}.orbit{transform:scale(.78);margin:-40px auto}.hero h1{font-size:38px}.cards,.sec4{grid-template-columns:1fr}.stw{grid-template-columns:repeat(2,1fr)}.jr{grid-template-columns:1fr}.login{grid-template-columns:1fr}.lf{grid-template-columns:1fr}.nv{display:none}.sh h2{font-size:28px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="top" id="top"><div class="tb"><a class="logo" href="#"><i></i><span>연구지원 포털<small>중앙대학교광명병원</small></span></a>
+ <nav class="nv"><a href="#apps">시스템</a><a href="#journey">연구 여정</a><a href="#trust">보안</a><a href="#faq">자주 묻는 질문</a></nav><div class="who" id="who"></div></div></div>
+
+<header class="hero"><canvas id="net"></canvas>
+ <div class="hw">
+  <div><span class="eyb"><b></b> IRB · eCRF · 연구비 · DRB · AI 심의 — 하나의 계정</span>
+   <h1>연구의 <span class="rot" id="rot"><span>심의</span></span>까지,<br>한 곳에서 끝냅니다</h1>
+   <p class="lead">심의 신청부터 대상자 자료 입력, 연구비 집행까지. 따로 놀던 시스템을 하나로 이었습니다. 신청서에 적은 연구비는 계획서로, 설계한 eCRF는 수집 항목으로 그대로 이어집니다.</p>
+   <div class="hcta"><a class="btn w" href="#apps" id="heroCta">시작하기 →</a><a class="btn g" href="#journey">어떻게 연결되나요?</a></div>
+   <div class="trust"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5L20 7"/></svg>동의서 원본 블록체인 검증</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5L20 7"/></svg>변경 이력 해시 체인</span><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5L20 7"/></svg>주민번호 저장 차단</span></div></div>
+  <div class="orbit" aria-hidden="true"><div class="ring"></div><div class="ring r2"></div><div class="core">한 계정<small>Single Sign-On</small></div>
+   <div class="sat a"><a href="#apps" style="--c:var(--irb)"><div><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>IRB</div></a></div>
+   <div class="sat b"><a href="#apps" style="--c:var(--ecrf)"><div><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>eCRF</div></a></div>
+   <div class="sat c"><a href="#apps" style="--c:var(--fund)"><div><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>연구비</div></a></div>
+   <div class="sat d"><a href="#apps" style="--c:var(--drb)"><div><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>DRB</div></a></div></div>
+ </div>
+</header>
+
+<div class="stats rv" id="stats"><div class="stw"><div><b data-n="studies">0</b><span>심의 접수 과제</span></div><div><b data-n="users">0</b><span>등록 사용자</span></div><div><b data-n="crfs">0</b><span>운영 중인 eCRF</span></div><div><b data-n="funds">0</b><span>관리 중인 연구비 과제</span></div></div></div>
+
+<section class="sc mn" id="mine" hidden><div class="sh rv in"><div class="k">My Research</div><h2>내 연구과제</h2><p>과제마다 IRB · DRB · eCRF · 연구비가 한 줄로 묶입니다. 칸을 누르면 그 시스템으로 바로, 과제명을 누르면 과제 화면으로 들어갑니다.</p></div><div id="mnBox"></div></section>
+<section class="sc" id="apps"><div class="sh rv"><div class="k">Systems</div><h2>필요한 시스템을 고르세요</h2><p>카드를 누르면 바로 들어갑니다. 시스템 안에서 위쪽 버튼으로 언제든 오갈 수 있습니다.</p></div><div class="cards rv" id="cards"></div></section>
+
+<section class="sc" id="journey"><div class="sh rv"><div class="k">Research Journey</div><h2>과제 하나가 흘러가는 길</h2><p>각 단계의 결과가 다음 단계로 그대로 넘어갑니다. 단계를 눌러 보세요.</p></div>
+ <div class="jr rv"><div class="steps" id="steps"></div><div class="stage" id="stage"></div></div></section>
+
+<section class="sc" id="trust"><div class="sh rv"><div class="k">Trust & Security</div><h2>연구 자료를 지키는 방식</h2><p>규정 점검과 보안 장치가 시스템 안에 들어 있습니다.</p></div>
+ <div class="sec4 rv">
+  <div class="tr"><div class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></div><b>블록체인 원본 검증</b><span>동의서 · 결과통보서의 해시를 장부에 남기고 QR로 원본 여부를 누구나 확인합니다. 개인정보는 올리지 않습니다.</span></div>
+  <div class="tr"><div class="ti" style="background:#e6f6f3;color:var(--ecrf)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div><b>변경 로그 해시 체인</b><span>eCRF의 모든 입력 · 수정은 누가 · 언제 · 이전값 → 새값 · 사유로 남고, 기록을 고치면 바로 드러납니다.</span></div>
+  <div class="tr"><div class="ti" style="background:#f0ebff;color:var(--fund)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M5 5l14 14"/></svg></div><b>민감정보 차단</b><span>주민등록번호 · 카드번호 전체는 서버가 저장을 거부합니다. 내보낼 때는 가명 ID와 익명화 규칙을 적용합니다.</span></div>
+  <div class="tr"><div class="ti" style="background:#fff3e6;color:#d0731c"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11l2 2 4-4"/></svg></div><b>역할 기반 권한</b><span>연구자 · 심사위원 · 의뢰자 · 연구관리팀 · 사무국이 각자 필요한 것만 봅니다. 연구 원자료는 연구진만 다룹니다.</span></div>
+ </div></section>
+
+<div class="lgw" id="login"><div id="loginBox" class="rv"></div></div>
+
+<section class="sc" id="faq"><div class="sh rv"><div class="k">FAQ</div><h2>자주 묻는 질문</h2></div><div class="faq rv">
+ <details><summary>시스템마다 따로 가입해야 하나요?</summary><p>아닙니다. 한 번 가입하면 같은 계정으로 IRB · eCRF · 연구비 · DRB · AI 심의를 모두 씁니다. 같은 창에서 이동하면 다시 로그인하지 않아도 됩니다.</p></details>
+ <details><summary>연구간호사도 eCRF에 들어갈 수 있나요?</summary><p>네. IRB 신청서의 연구진이면 바로 입력할 수 있고, 연구진 명단에 없으면 연구책임자가 eCRF의 ‘사용자(위임)’에서 지정하면 됩니다. 지정 기록은 업무 위임 기록으로 남습니다.</p></details>
+ <details><summary>IRB 신청서에 적은 내용이 다른 시스템으로 이어지나요?</summary><p>연구비 칸의 금액은 연구비 집행계획서 총액으로, 수집 항목은 eCRF 초안으로 이어집니다. 승인 후에는 계획서의 비목별 예산을 연구관리팀이 검토 · 확정해 연구비 관리로 넘깁니다.</p></details>
+ <details><summary>연구카드는 어떻게 청구하나요?</summary><p>카드사 사용내역이 자동으로 들어오면, 카드 소지자가 사용 건을 골라 비목 · 사용 목적을 넣고 청구합니다. 주말 · 심야 · 제한 업종 사용은 예외 사유를 적어야 합니다.</p></details>
+ <details><summary>‘도입 전’ 시스템은 무엇인가요?</summary><p>이 기관에서 아직 사용하지 않는 시스템입니다. 필요한 시스템만 골라 도입할 수 있습니다. 연구지원 담당 부서로 문의하세요.</p></details>
+</div></section>
+
+<footer><div class="ft"><span>© 중앙대학교광명병원 연구지원 포털</span><span>IRB · eCRF · 연구비 · DRB</span></div></footer>
+
+<script>
+const API='../irb/api.php';let TOK='';try{TOK=sessionStorage.getItem('irb_tk')||''}catch(e){}
+const IC={check:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>'};
+const APPS=[
+ {k:'irb',c:'var(--irb)',t:'IRB',s:'기관생명윤리위원회',u:'../irb/',d:'연구 심의를 신청하고 심사 · 결과 통보 · 후속 보고까지 온라인으로 처리합니다.',f:['신청서 작성 중 서류 · 규정 자동 점검','심사위원 의견 새 창 작성 · PDF 주석','동의서 QR 원본 검증 · AI 요약 알림'],roles:null,
+  i:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>'},
+ {k:'ecrf',c:'var(--ecrf)',t:'eCRF',s:'전자 증례기록서',u:'../ecrf/',d:'섹션 · 방문 · 변수를 설계하고 연구진과 연구간호사가 대상자 자료를 입력합니다.',f:['엑셀 · REDCap 양식 끌어다 놓기로 자동 생성','진료과별 변수 묶음 · 표시 조건 · 계산식','변경 로그 · 익명화 내보내기 · k-익명성'],roles:['researcher','sponsor'],
+  i:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>'},
+ {k:'fund',c:'var(--fund)',t:'연구비',s:'연구비 관리',u:'../fund/',d:'실행예산을 확정하고 연구카드 청구 · 집행 · 예산 변경과 집행률을 한눈에 봅니다.',f:['비목별 예산 엑셀 템플릿 자동 입력','카드 사용내역 → 사유 입력 → 청구','기간 경과율 대비 집행률 그래프'],roles:['admin','fund','researcher','sponsor'],
+  i:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>'},
+ {k:'drb',c:'var(--drb)',t:'DRB',s:'데이터심의위원회',u:'../drb/',d:'병원 데이터(CDW · 진료기록)의 가명정보 활용을 신청하고 심의 · 제공 · 반출 · 파기까지 관리합니다.',f:['요청 항목별 가명처리 방법 · 자동 경고','위원 심의 · 조건부 승인 · 추출 담당 제공','결과 반출 심사 · 파기 확인서'],roles:['admin','drb','dex','researcher','sponsor','reviewer'],
+  i:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3 1.2 0 2.4-.1 3.4-.3"/><path d="M17 16l2 2 3-3"/></svg>'},
+ {k:'ai',c:'var(--ai)',t:'AI 심의',s:'AI거버넌스위원회',u:'../ai/go.html',d:'원내에서 쓰는 AI 에이전트 · 생성형 AI 도구의 도입을 신청하고 위험등급 심의 · 승인 · 사후관리까지 처리합니다.',f:['위험등급 자동 산정 · 체크리스트','보완 시 변경대조표 자동 생성','승인 등록부 · 사고보고 시 자동 정지'],roles:['admin','reviewer','researcher','sponsor','fund','drb','dex'],
+  i:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 3v4"/><circle cx="12" cy="3" r="1"/><circle cx="9.5" cy="12" r="1.2"/><circle cx="14.5" cy="12" r="1.2"/><path d="M9.5 15.5h5"/><path d="M2 11v3M22 11v3"/></svg>'},
+ {k:'deid',c:'var(--deid)',t:'익명화 도구',s:'엑셀 · 사진 비식별화',u:'../deid/',d:'환자 데이터 엑셀과 검사 사진에서 이름 · 병록번호 등 식별정보를 점검하고 지웁니다. 파일은 브라우저 밖으로 나가지 않습니다.',f:['익명화 진단 · 등급 A–D · k-익명성','열별 가명 번호 · 범주화 · 날짜 이동','사진 속 이름 · ID 글자 인식 자동 마스킹'],roles:null,
+  i:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h4"/><rect x="13" y="8" width="5" height="3" rx=".5" fill="currentColor"/><path d="M7 13h10M7 16h6"/></svg>'}];
+const RL={admin:'관리자',reviewer:'심사위원',researcher:'연구자',sponsor:'의뢰자(CRA)',fund:'연구관리팀',drb:'DRB 간사',dex:'데이터 추출 담당',pending:'가입 승인 대기'};
+let U=null,MODS=['irb','ecrf','fund','drb','ai','deid'],STATS=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function orgP(o){if(!o||!o.name||o.name==='중앙대학교광명병원')return;const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(n.nodeValue.includes('중앙대학교광명병원'))n.nodeValue=n.nodeValue.split('중앙대학교광명병원').join(o.name);document.title=document.title.split('중앙대학교광명병원').join(o.name);const m=document.querySelector('meta[name=description]');if(m)m.content=m.content.split('중앙대학교광명병원').join(o.name)}
+async function call(a,data){const h={'X-IRB':'1'};if(TOK)h['X-IRB-Token']=TOK;if(data)h['Content-Type']='application/json';const r=await fetch(API+'?a='+a+(data?'':'&_='+Date.now()),{method:data?'POST':'GET',credentials:'same-origin',headers:h,body:data?JSON.stringify(data):undefined});let j={};try{j=await r.json()}catch(e){j={error:'서버 응답 오류 '+r.status}}
+  if(j.token){TOK=j.token;try{sessionStorage.setItem('irb_tk',TOK)}catch(e){}}if(!r.ok||j.error)throw new Error(j.error||('오류 '+r.status));return j}
+function roles(){if(!U)return [];return [...new Set([U.role,...((U.roles||[]).map(x=>x.role))])]}
+function state(a){if(!MODS.includes(a.k)&&a.k!=='deid')return 'off';if(!U)return 'login';if(U.role==='pending')return a.k==='irb'?'go':'norole';const R=roles();if(a.roles&&!a.roles.some(r=>R.includes(r)))return 'norole';if(a.k==='irb'&&R.every(r=>['fund','drb','dex'].includes(r)))return 'norole';return 'go'}
+/* ---- 카드 ---- */
+function drawCards(){document.getElementById('cards').innerHTML=APPS.map(a=>{const s=state(a);const lab={go:'바로 가기',login:'로그인하고 시작',norole:'사용 권한 없음',off:'도입 전'}[s];const st={go:'<span class="st ok">사용 가능</span>',login:'<span class="st ok">사용 가능</span>',norole:'<span class="st">이 계정은 대상 아님</span>',off:'<span class="st">도입 전 · 문의</span>'}[s];
+  const tag=s==='go'?'a':'div';return `<${tag} class="card s-${s}" style="--c:${a.c}" ${s==='go'?`href="${a.u}#home"`:''} ${s==='login'?`onclick="toLogin('${a.k}')"`:''} tabindex="0" data-tilt>
+   <div class="ci">${a.i}</div><h3>${esc(a.t)}<small>${esc(a.s)}</small></h3><p>${esc(a.d)}</p><ul>${a.f.map(x=>`<li>${IC.check}<span>${esc(x)}</span></li>`).join('')}</ul>
+   <div class="cta">${st}<span class="go-b">${lab}${s==='go'||s==='login'?' →':''}</span></div></${tag}>`}).join('');tilt()}
+function tilt(){if(RM)return;document.querySelectorAll('[data-tilt]').forEach(el=>{el.onmousemove=e=>{const r=el.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;el.style.setProperty('--mx',x*100+'%');el.style.setProperty('--my',y*100+'%');el.style.transform=`rotateY(${(x-.5)*8}deg) rotateX(${(.5-y)*8}deg) translateY(-4px)`};el.onmouseleave=()=>{el.style.transform=''}})}
+/* ---- 위쪽 · 로그인 ---- */
+function drawWho(){const W=document.getElementById('who');W.innerHTML=U?`<div class="nm">${esc(U.name)} 님<small>${esc(RL[U.role]||U.role)}${U.sub?` · ${esc(U.sub)}`:''}</small></div><button class="pill" onclick="logout()">로그아웃</button>`:`<a class="pill" href="../irb/#login">회원가입</a><a class="pill p" href="#login" onclick="toLogin();return false">로그인</a>`;
+  document.getElementById('heroCta').textContent=U?'내 시스템으로 →':'시작하기 →';
+  const L=document.getElementById('loginBox');const A=APPS.filter(a=>state(a)==='go');
+  L.innerHTML=U?`<div class="login"><div class="welcome" style="grid-column:1/-1"><div><h3>${esc(U.name)} 님, 반갑습니다</h3><p>${A.length?`바로 들어갈 수 있는 시스템이 ${A.length}개 있습니다.`:'아직 사용할 수 있는 시스템이 없습니다. 가입 승인 또는 권한을 확인하세요.'}</p></div><div class="q">${A.map(a=>`<a class="btn w" href="${a.u}#home">${esc(a.t)} →</a>`).join('')}</div></div></div>`
+   :`<div class="login"><div><h3>지금 로그인하세요</h3><p>IRB · eCRF · 연구비 · DRB는 같은 계정을 씁니다.<br>처음이면 회원가입 후 승인을 받으세요.</p></div>
+    <form class="lf" onsubmit="event.preventDefault();doLogin()"><input id="li" placeholder="아이디" autocomplete="username"><input id="lp" type="password" placeholder="비밀번호" autocomplete="current-password"><button class="btn w" type="submit">로그인</button><div class="err" id="le"></div>
+    <div class="lnks"><a href="../irb/#login">회원가입 · 비밀번호 찾기</a><a href="../irb/#login">간편 로그인 (카카오 · 네이버 · 구글)</a></div></form>${MOCK?`<div class="dmo"><b>모의 운영 계정</b> <span>비밀번호 모두 irb1234! · 누르면 채워집니다</span><div>${DEMO.map(([i,l])=>`<button type="button" onclick="document.getElementById('li').value='${i}';document.getElementById('lp').value='irb1234!'"><b>${i}</b>${l}</button>`).join('')}</div></div>`:''}</div>`;
+  document.getElementById('loginBox').classList.add('in')}
+let NEXT='';function toLogin(k){NEXT=k||'';document.getElementById('login').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});setTimeout(()=>{const i=document.getElementById('li');i&&i.focus()},RM?0:500)}
+/* 관리자 2단계 인증 (OTP 앱 · 이메일 코드) */
+function pMfa(m){return new Promise((ok,no)=>{const f=document.querySelector('form.lf');const keep=f.innerHTML;let method=m.totp?'totp':'email';
+  const draw=(msg)=>{f.innerHTML=`<div style="font-size:13px;line-height:1.5;margin-bottom:6px"><b>2단계 인증</b><br>${method==='totp'?'인증 앱의 6자리 숫자를 입력하세요.':'메일('+(m.email||'')+')로 보낸 6자리 코드를 입력하세요.'}</div><input id="pm_c" inputmode="numeric" maxlength="6" placeholder="000000" style="letter-spacing:6px;text-align:center;font-size:20px"><button class="btn w" type="submit">확인</button><div style="display:flex;gap:10px;font-size:12.5px;margin-top:6px">${m.totp?`<a href="#" id="pm_sw">${method==='totp'?'메일로 받기':'OTP 앱으로'}</a>`:''}${method==='email'?'<a href="#" id="pm_rs">다시 보내기</a>':''}<a href="#" id="pm_x">취소</a></div><div class="err" id="pm_e">${msg||''}</div>`;
+    f.onsubmit=async ev=>{ev.preventDefault();try{const r=await call('mfa_verify',{ticket:m.ticket,code:document.getElementById('pm_c').value,method});f.innerHTML=keep;f.onsubmit=ev=>{ev.preventDefault();doLogin()};ok(r)}catch(e){document.getElementById('pm_e').textContent=e.message;if(/다시 로그인/.test(e.message)){f.innerHTML=keep;f.onsubmit=ev=>{ev.preventDefault();doLogin()};no(e)}}};
+    const sw=document.getElementById('pm_sw');if(sw)sw.onclick=ev=>{ev.preventDefault();method=method==='totp'?'email':'totp';if(method==='email')send();else draw()};
+    const rs=document.getElementById('pm_rs');if(rs)rs.onclick=ev=>{ev.preventDefault();send()};
+    document.getElementById('pm_x').onclick=ev=>{ev.preventDefault();f.innerHTML=keep;f.onsubmit=ev=>{ev.preventDefault();doLogin()};no(new Error('2단계 인증을 취소했습니다'))};
+    setTimeout(()=>document.getElementById('pm_c').focus(),20)};
+  const send=async()=>{try{const r=await call('mfa_send',{ticket:m.ticket});if(r.to)m.email=r.to;draw('코드를 보냈습니다')}catch(e){draw(e.message)}};
+  if(method==='email')send();else draw()})}
+async function doLogin(){const e=document.getElementById('le');e.textContent='';try{let r=await call('login',{login_id:document.getElementById('li').value.trim(),password:document.getElementById('lp').value});if(r.mfa&&!r.token)r=await pMfa(r.mfa);U=r.user;drawAll();
+  if(NEXT){const a=APPS.find(x=>x.k===NEXT);if(a&&state(a)==='go')location.href=a.u+'#home'}}catch(x){e.textContent=x.message}}
+async function logout(){try{await call('logout',{})}catch(e){}TOK='';try{sessionStorage.removeItem('irb_tk')}catch(e){}U=null;drawAll()}
+
+/* 내 연구과제 (연구자) — 과제별 IRB · DRB · eCRF · 연구비 */
+let MN={d:null,v:(()=>{try{return localStorage.getItem('hub_view')||'row'}catch(e){return 'row'}})(),f:'ing'};
+const MN_K=[['irb','IRB','var(--irb)'],['drb','DRB','var(--drb)'],['ecrf','eCRF','var(--ecrf)'],['fund','연구비','var(--fund)']];
+const MN_DONE=['반려','철회','종료','중지'];const MN_DRB={작성중:'작성 중',검토중:'사무국 검토',심의중:'심의 중',조건부승인:'조건부 승인'};
+function mnSum(s,k){if(k==='irb'){let ex='';if(s.expiry&&!MN_DONE.includes(s.status)){const d=Math.round((new Date(s.expiry)-new Date(new Date().toISOString().slice(0,10)))/864e5);if(d>=0&&d<=60)ex=' · 만료 D-'+d}return [s.status+ex,['보완요청','시정승인','재검토요청','시정확인대기'].includes(s.status)||!!ex,1]}
+  const L=s[k==='ecrf'?'crf':k]||[];if(!L.length)return ['+ 시작',false,0];if(k==='drb'){const a=L.find(x=>x.act);const x=a||L[0];return [(a?a.act:(MN_DRB[x.status]||x.status))+(L.length>1?' 외 '+(L.length-1):''),!!a,L.length]}
+  if(k==='ecrf')return [L.length+'개 · 대상자 '+L.reduce((t,x)=>t+(x.nRec||0),0)+'명',false,L.length];const a=L.find(x=>['보완','작성중','보완요청'].includes(x.st));return [(a||L[0]).st+(L.length>1?' 외 '+(L.length-1):''),!!a,L.length]}
+function mnHref(s,k){if(k==='irb')return '../irb/#study-'+s.id;const L=s[k==='ecrf'?'crf':k]||[];if(L.length===1)return '../'+k+'/#'+(k==='drb'?'drbv-':k==='ecrf'?'ecrfv-':'fundv-')+L[0].id;return '../irb/#proj-'+s.id+'~'+k}
+const mnT=s=>String(s.title||'(제목 없음)').replace(/^\[모의\]\s*/,'');
+async function drawMine(){const sec=document.getElementById('mine');const R=roles();if(!U||!R.some(r=>['researcher','sponsor'].includes(r))){sec.hidden=true;return}sec.hidden=false;
+  const cta=document.getElementById('heroCta');if(cta){cta.href='#mine';cta.textContent='내 연구과제 →'}
+  if(!MN.d){document.getElementById('mnBox').innerHTML='<div style="color:var(--sub)">불러오는 중…</div>';try{MN.d=await call('hub')}catch(e){MN.d={studies:[]}}}mnDraw()}
+function mnDraw(){const K=MN_K.filter(([k])=>k==='irb'||MODS.includes(k));const A=MN.d.studies||[];const F={ing:s=>!MN_DONE.includes(s.status),act:s=>K.some(([k])=>mnSum(s,k)[1]),all:()=>true};let L=A.filter(F[MN.f]);const more=L.length>8;L=L.slice(0,8);
+  const bar=`<div class="mnbar"><div class="mnseg">${[['ing','진행 중'],['act','조치 필요'],['all','전체']].map(([k,l])=>`<button class="${MN.f===k?'on':''}" onclick="MN.f='${k}';mnDraw()">${l} <small>${A.filter(F[k]).length}</small></button>`).join('')}</div><div style="display:flex;gap:8px"><div class="mnseg">${[['row','☰ 줄'],['card','▦ 카드']].map(([k,l])=>`<button class="${MN.v===k?'on':''}" onclick="MN.v='${k}';try{localStorage.setItem('hub_view','${k}')}catch(e){};mnDraw()">${l}</button>`).join('')}</div><a class="btn" href="../irb/#new" style="padding:8px 14px;font-size:13.5px">+ 새 과제</a></div></div>`;
+  const body=!L.length?'<div class="mncd" style="text-align:center;color:var(--sub)">해당하는 과제가 없습니다</div>':MN.v==='card'?`<div class="mncards">${L.map(s=>`<div class="mncd"><div style="display:flex;justify-content:space-between;gap:6px"><span style="font-size:12px;color:var(--sub)">${esc(s.irbNo||'번호 미부여')} · ${esc(s.role||'')}</span><span class="mnst">${esc(s.status)}</span></div><h3><a href="../irb/#proj-${s.id}">${esc(mnT(s))}</a></h3><div class="mntabs">${K.map(([k,l,c])=>{const [t,h,n]=mnSum(s,k);return `<a style="--c:${c}" class="${n?'':'none'} ${h?'hot':''}" href="${mnHref(s,k)}"><b>${l}</b><span>${esc(t)}</span></a>`}).join('')}</div></div>`).join('')}</div>`
+   :`<table class="mnt"><tr><th>과제</th>${K.map(([k,l,c])=>`<th style="width:15%"><span class="mnd" style="--c:${c}"></span>${l}</th>`).join('')}</tr>${L.map(s=>`<tr><td><a class="tt" href="../irb/#proj-${s.id}">${esc(mnT(s))}</a><div class="sm">${esc(s.irbNo||'번호 미부여')} · ${esc(s.role||'')}</div></td>${K.map(([k,,c])=>{const [t,h,n]=mnSum(s,k);return `<td><a class="mnc ${n?'':'none'} ${h?'hot':''}" style="--c:${c}" href="${mnHref(s,k)}">${esc(t)}</a></td>`}).join('')}</tr>`).join('')}</table>`;
+  document.getElementById('mnBox').innerHTML=bar+body+(more||A.length>L.length?`<div class="mnmore"><a href="../irb/#hub">전체 ${A.length}개 과제 보기 →</a></div>`:'')}
+function drawAll(){drawCards();drawWho();if(!U)MN.d=null;drawMine()}
+/* ---- 회전 단어 ---- */
+const WORDS=['심의','자료 입력','연구비 집행','데이터 심의','종료 보고'];let wi=0;
+/* 단어 길이에 맞춰 폭을 부드럽게 바꿈 — 짧은 단어 뒤에 빈칸이 생기지 않게 */
+function rotFit(){const r=document.getElementById('rot');if(!r)return;const sp=r.firstElementChild;if(!sp)return;r.style.width=sp.getBoundingClientRect().width+'px'}
+if(!RM)setInterval(()=>{wi=(wi+1)%WORDS.length;const r=document.getElementById('rot');r.innerHTML=`<span>${WORDS[wi]}</span>`;rotFit()},2400);
+addEventListener('load',rotFit);addEventListener('resize',rotFit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(rotFit);setTimeout(rotFit,50);
+/* ---- 배경 네트워크 ---- */
+(function(){const cv=document.getElementById('net');if(!cv||RM)return;const x=cv.getContext('2d');let W,H,P=[];const mouse={x:-999,y:-999};
+  function rs(){W=cv.width=cv.offsetWidth*devicePixelRatio;H=cv.height=cv.offsetHeight*devicePixelRatio;const n=Math.min(90,Math.round(W*H/26000/devicePixelRatio));P=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35*devicePixelRatio,vy:(Math.random()-.5)*.35*devicePixelRatio,c:['#8fb4ff','#6ff0d2','#c7b2ff'][Math.random()*3|0]}))}
+  rs();addEventListener('resize',rs);cv.parentElement.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect();mouse.x=(e.clientX-r.left)*devicePixelRatio;mouse.y=(e.clientY-r.top)*devicePixelRatio});
+  const L=130*devicePixelRatio;(function f(){x.clearRect(0,0,W,H);for(const p of P){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;const dx=p.x-mouse.x,dy=p.y-mouse.y,d=Math.hypot(dx,dy);if(d<160*devicePixelRatio){p.x+=dx/d*.8;p.y+=dy/d*.8}}
+    for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<L){x.strokeStyle=`rgba(170,195,255,${(1-d/L)*.35})`;x.lineWidth=devicePixelRatio;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}
+    for(const p of P){x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,1.8*devicePixelRatio,0,7);x.fill()}if(document.visibilityState==='visible')requestAnimationFrame(f);else setTimeout(()=>requestAnimationFrame(f),500)})()})();
+/* ---- 상단 바 ---- */
+addEventListener('scroll',()=>document.getElementById('top').classList.toggle('s',scrollY>40),{passive:true});
+/* ---- 숫자 ---- */
+function countUp(){if(!STATS)return;const S0=document.getElementById('stats');document.querySelectorAll('[data-n]').forEach(el=>{if(!(+STATS[el.dataset.n]>0))el.parentElement.style.display='none'});if(!Object.values(STATS).some(v=>+v>0)){S0.style.display='none';return}const vis=[...document.querySelectorAll('[data-n]')].filter(e=>e.parentElement.style.display!=='none').length;S0.querySelector('.stw').style.gridTemplateColumns=`repeat(${vis},1fr)`;document.querySelectorAll('[data-n]').forEach(el=>{const t=+STATS[el.dataset.n]||0;if(RM){el.textContent=t.toLocaleString();return}const s=performance.now(),D=1400;(function f(n){const p=Math.min(1,(n-s)/D);el.textContent=Math.round(t*(1-Math.pow(1-p,3))).toLocaleString();if(p<1)requestAnimationFrame(f)})(s)})}
+/* ---- 연구 여정 ---- */
+const J=[
+ {c:'var(--irb)',t:'기초과제 등록',s:'관리번호 자동 생성',tag:'IRB',h:'과제를 등록하면 관리번호가 생깁니다',p:'과제명만 적으면 관리번호가 붙고, 이 번호로 심의 · eCRF · 연구비가 모두 이어집니다.',m:'reg'},
+ {c:'var(--irb)',t:'IRB 심의 신청',s:'서류 · 규정 자동 점검',tag:'IRB',h:'빠진 서류와 규정 위반을 미리 알려 줍니다',p:'연구 형태에 맞춰 필요한 서류를 표로 보여 주고, 빠진 항목 · 연구비 기준 초과를 제출 전에 잡아냅니다.',m:'check'},
+ {c:'var(--irb)',t:'승인 · 동의서 발급',s:'QR 원본 검증',tag:'IRB',h:'승인 동의서에 원본 확인 QR이 찍힙니다',p:'페이지마다 검증 코드와 은은한 워터마크가 들어가고, 누구나 QR로 원본 여부를 확인합니다.',m:'qr'},
+ {c:'var(--ecrf)',t:'eCRF 설계 · 입력',s:'변경 로그 해시 체인',tag:'eCRF',h:'자료 입력과 수정 이력이 체인으로 묶입니다',p:'섹션 · 방문을 구성하고 연구간호사가 입력합니다. 값을 고치면 사유가 필수이고, 기록이 해시로 이어져 위 · 변조가 드러납니다.',m:'chain'},
+ {c:'var(--fund)',t:'연구비 집행',s:'카드 청구 · 집행률',tag:'연구비',h:'카드를 쓰면 청구할 건이 먼저 와 있습니다',p:'카드 사용내역이 들어오면 사유와 비목만 넣어 청구합니다. 기간 대비 집행률이 실시간으로 보입니다.',m:'fund'},
+ {c:'var(--ecrf)',t:'종료 · 데이터 공유',s:'익명화 · k-익명성',tag:'eCRF',h:'분석용 자료는 익명화해서 내보냅니다',p:'변수별 규칙(삭제 · 범주화 · 날짜 이동)을 적용하고 재식별 위험을 k 값으로 보여 줍니다.',m:'anon'}];
+let JI=0,JT=null;const JD=6500;
+function drawSteps(){document.getElementById('steps').innerHTML=J.map((s,i)=>`<button class="stp ${i===JI?'on':''}" style="--c:${s.c}" onclick="jGo(${i},1)"><span class="n">${i+1}</span><span><b>${s.t}</b><small>${s.s}</small></span><span class="bar"><i id="jb${i}"></i></span></button>`).join('')}
+function mock(m,c){const r=(t,tg,d)=>`<div class="row2" style="animation-delay:${d}s"><span class="chk">${IC.check}</span>${t}${tg||''}</div>`;
+ if(m==='reg')return `<div style="display:flex;flex-direction:column;gap:10px"><div class="row2" style="animation-delay:.1s">연구계획명 <b style="margin-left:8px">소아 근시 진행 관찰 연구</b></div><div class="row2" style="animation-delay:.5s">관리번호 <b class="hash" style="margin-left:8px;font-size:15px;color:var(--irb)" id="mgn">----</b><span class="tag ok">자동 생성</span></div>${r('심의 · eCRF · 연구비에 같은 번호로 연결','',.9)}</div>`;
+ if(m==='check')return r('연구계획서','<span class="tag ok">첨부</span>',.05)+r('동의서 (PDF)','<span class="tag ok">첨부</span>',.3)+r('연구비 집행계획서 — 총액 자동 반영','<span class="tag ok">계산</span>',.55)+`<div class="row2" style="animation-delay:.8s"><span class="chk" style="background:#fff3dc;color:#b06a00">!</span>연구수당이 인건비의 20%를 넘습니다<span class="tag w">수정 필요</span></div>`+r('개인정보 수집 항목 점검','<span class="tag ok">통과</span>',1.05);
+ if(m==='qr'){const g=[1,1,1,0,1,1,1,1,0,1,1,1,0,1,1,1,1,0,1,1,1,0,1,0,1,0,1,0,1,1,1,0,0,1,1,1,0,1,1,0,1,1,1,1,1,0,1,1,1].map(v=>`<i class="${v?'':'o'}"></i>`).join('');return `<div style="display:flex;gap:18px;align-items:center"><div style="position:relative"><div class="qr">${g}</div><div class="scan"></div></div><div style="flex:1">${r('페이지 1/3 · 검증 코드 <b class="hash">K7Q-1-X2</b>','',.2)}${r('장부 해시 일치','<span class="tag ok">원본</span>',.7)}${r('발급 시각 · 승인 번호 확인','',1.1)}</div></div>`}
+ if(m==='chain'){const L=[['S-012 · 안압 우안','18 → 17','입력 오류 수정'],['S-012 · 방문일','2026-03-02','최초 입력'],['S-013 · 이상반응','아니오 → 예','추가 정보 확보']];return L.map((x,i)=>`<div class="row2" style="animation-delay:${.2+i*.45}s"><span class="chk">${IC.check}</span><span><b>${x[0]}</b> <span class="muted">${x[1]}</span><br><small style="color:#7a86a0">${x[2]} · <span class="hash">#${Math.random().toString(16).slice(2,10)}…</span></small></span><span class="tag ok">체인 연결</span></div>`).join('')+`<div class="row2" style="animation-delay:1.6s;justify-content:center;font-weight:700;color:var(--ecrf)">무결성 확인 — 정상</div>`}
+ if(m==='fund')return `<div class="row2" style="animation-delay:.1s"><span class="chk">₩</span>○○식당 · 회의비 추천<span class="tag">48,000원</span></div><div class="row2" style="animation-delay:.45s"><span class="chk">₩</span>철도 승차권 · 국내여비 추천<span class="tag">59,800원</span></div>
+  <div style="margin-top:10px;font-size:13px;display:flex;justify-content:space-between"><span>기간 경과 <b>58%</b></span><span>집행률 <b id="jr">0%</b></span></div><div class="prog"><i id="jp"></i></div><div class="chart" id="jc">${[18,30,26,44,38,52,47,61].map(()=>'<i></i>').join('')}</div>`;
+ if(m==='anon')return r('대상자 번호 → 가명 ID <b class="hash">P3F9A21C</b>','',.1)+r('생년월일 → 연도만','<span class="tag">범주화</span>',.4)+r('방문일 → 대상자별 같은 일수 이동','<span class="tag">간격 보존</span>',.7)+`<div class="row2" style="animation-delay:1s"><span class="chk">k</span>가장 작은 무리 <b style="margin:0 6px;font-size:18px;color:var(--ecrf)">k = 6</b><span class="tag ok">위험 낮음</span></div>`;return ''}
+function jGo(i,user){JI=i;const s=J[i];drawSteps();const st=document.getElementById('stage');st.style.setProperty('--c',s.c);
+ st.innerHTML=`<div class="fade"><span class="tg">${s.tag} · ${i+1}단계</span><h3>${s.h}</h3><p>${s.p}</p></div><div class="mock fade"><div class="win"><i></i><i></i><i></i></div>${mock(s.m)}</div>`;
+ if(s.m==='reg'){const el=document.getElementById('mgn');let n=0;const t=setInterval(()=>{el.textContent='2026-'+String(Math.floor(Math.random()*9000)+1000);if(++n>10){clearInterval(t);el.textContent='2026-0042'}},70)}
+ if(s.m==='fund')setTimeout(()=>{const p=document.getElementById('jp');if(p)p.style.width='54%';let v=0;const jr=document.getElementById('jr');const t=setInterval(()=>{v+=2;if(jr)jr.textContent=Math.min(54,v)+'%';if(v>=54)clearInterval(t)},25);document.querySelectorAll('#jc i').forEach((b,k)=>setTimeout(()=>b.style.height=[18,30,26,44,38,52,47,61][k]+'%',k*90))},700);
+ clearTimeout(JT);const bar=document.getElementById('jb'+i);if(!RM&&!user){bar.style.transition='none';bar.style.width='0';requestAnimationFrame(()=>{bar.style.transition=`width ${JD}ms linear`;bar.style.width='100%'});JT=setTimeout(()=>jGo((i+1)%J.length),JD)}
+ else if(bar){bar.style.width='100%';JT=setTimeout(()=>jGo((i+1)%J.length),JD*1.6)}}
+/* ---- 스크롤 등장 ---- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');if(e.target.id==='stats')countUp();if(e.target.classList.contains('jr')&&!JT)jGo(0);io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+/* ---- 시작 ---- */
+drawAll();drawSteps();
+var MOCK=false,DEMO=[['admin','IRB 간사'],['pi1','연구책임자'],['rev1','심사위원'],['cra1','의뢰자 CRA'],['fund1','연구비 담당'],['nurse1','연구간호사'],['drb1','DRB 간사'],['dex1','데이터 추출']];
+(async()=>{try{const p=await call('public');MOCK=!!p.mock;if(MOCK&&!U)drawWho();if(p.modules)MODS=p.modules;if(p.org)orgP(p.org);if(p.stats){STATS=p.stats;if(document.getElementById('stats').classList.contains('in'))countUp()}}catch(e){}
+ if(TOK){try{const m=await call('me');U=m.user;if(m.modules)MODS=m.modules}catch(e){}}drawAll()})();
+</script>
+</body>
+</html>
