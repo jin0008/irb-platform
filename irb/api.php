@@ -639,7 +639,42 @@ function aiJsonDigest($t) {
   foreach (['bullets', 'actions'] as $k) if (preg_match('/"' . $k . '"\s*:\s*\[([^\]]*)/u', $t, $m) && preg_match_all('/"((?:[^"\\\\]|\\\\.)*)"/u', $m[1], $mm)) $o[$k] = array_map($str, $mm[1]);
   return ($o['headline'] !== '' || $o['bullets']) ? $o : null;
 }
+/* ---------- LLM 연결: 병원 자체 모델(OpenAI 호환 API — Ollama · vLLM 등) · GPT 등 외부 서비스, 또는 Claude ----------
+ *  병원 자체 모델: LLM_BASE_URL(예 http://llm:11434/v1) + LLM_MODEL (+ LLM_API_KEY, LLM_INTERNAL=true 이면 화면에 '외부 전송 없음')
+ *  Claude: ANTHROPIC_API_KEY. 둘 다 있으면 LLM_PROVIDER=openai|anthropic 으로 고름. LLM_TIMEOUT(초): 느린 원내 서버면 늘림 */
+function llmProvider() {
+  $p = defined('LLM_PROVIDER') ? strtolower((string)LLM_PROVIDER) : '';
+  $oa = defined('LLM_BASE_URL') && LLM_BASE_URL !== '' && defined('LLM_MODEL') && LLM_MODEL !== ''; $an = ANTHROPIC_API_KEY !== '';
+  if ($p === 'openai') return $oa ? 'openai' : ''; if ($p === 'anthropic') return $an ? 'anthropic' : '';
+  return $oa ? 'openai' : ($an ? 'anthropic' : '');
+}
+function llmOn() { return llmProvider() !== ''; }
+function llmInternal() { return llmProvider() === 'openai' && defined('LLM_INTERNAL') && LLM_INTERNAL === true; }
+function llmName() { return llmInternal() ? '원내 AI' : (llmProvider() === 'anthropic' ? 'Claude AI' : '외부 AI'); }
+/* Anthropic 형식 요청(body)을 OpenAI 호환 형식으로 바꿔 보내고, 응답은 Anthropic 모양으로 돌려줌 — 호출하는 쪽은 그대로 */
+function llmOpenAI($body, $timeout) {
+  if (!function_exists('curl_init')) fail('AI 서버 연결에 PHP curl 확장이 필요합니다');
+  $b = json_decode($body, true); $txt = function ($c) { return is_array($c) ? implode("\n", array_column($c, 'text')) : (string)$c; };
+  $msgs = []; $sys = $txt($b['system'] ?? ''); if ($sys !== '') $msgs[] = ['role' => 'system', 'content' => $sys];
+  foreach ((array)($b['messages'] ?? []) as $m) $msgs[] = ['role' => $m['role'], 'content' => $txt($m['content'])];
+  $hdr = ['content-type: application/json']; if (defined('LLM_API_KEY') && LLM_API_KEY !== '') $hdr[] = 'authorization: Bearer ' . LLM_API_KEY;
+  if (defined('LLM_TIMEOUT') && (int)LLM_TIMEOUT > $timeout) $timeout = (int)LLM_TIMEOUT;
+  $ch = curl_init(rtrim((string)LLM_BASE_URL, '/') . '/chat/completions');
+  curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_HTTPHEADER => $hdr, CURLOPT_TIMEOUT => $timeout, CURLOPT_CONNECTTIMEOUT => 10,
+    CURLOPT_POSTFIELDS => json_encode(['model' => LLM_MODEL, 'max_tokens' => (int)($b['max_tokens'] ?? 2000), 'messages' => $msgs], JSON_UNESCAPED_UNICODE)]);
+  $raw = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); $e = curl_error($ch); curl_close($ch);
+  if ($raw === false || $raw === '') fail('AI 서버(' . parse_url((string)LLM_BASE_URL, PHP_URL_HOST) . ')에 연결하지 못했습니다' . ($e ? ' (' . $e . ')' : ''));
+  $r = json_decode($raw, true);
+  if ($code === 401 || $code === 403) fail('AI 서버 인증에 실패했습니다 — LLM_API_KEY 를 확인하세요');
+  if ($code === 429) fail('AI 사용 한도에 도달했습니다. 잠시 후 다시 시도하세요');
+  $err = is_array($r) ? ($r['error'] ?? null) : 'JSON 아님';
+  if ($err || $code >= 400) fail('AI 응답 오류: ' . ((is_array($err) ? (string)($err['message'] ?? '') : (string)$err) ?: 'HTTP ' . $code));
+  $t = (string)($r['choices'][0]['message']['content'] ?? '');
+  $t = trim(preg_replace('#<think>.*?</think>#s', '', $t)); /* 추론형 로컬 모델의 생각 과정 제거 */
+  return ['content' => [['type' => 'text', 'text' => $t]]];
+}
 function aiPost($body, $timeout = 60) {
+  if (llmProvider() === 'openai') return llmOpenAI($body, $timeout);
   $key = trim((string)ANTHROPIC_API_KEY); $hdr = ['content-type: application/json', 'x-api-key: ' . $key, 'anthropic-version: 2023-06-01'];
   $raw = false; $code = 0; $errs = [];
   if (function_exists('curl_init')) {
@@ -803,7 +838,7 @@ function secCheck() {
   $o = ['keySrc' => dataKeySrc()[0], 'https' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https'),
     'mock' => (bool)MOCK_MODE, 'mfaOn' => mfaOn(), 'mfaLock' => (defined('MFA_ADMIN') && !MFA_ADMIN) ? 'off' : ((defined('MFA_FORCE') && MFA_FORCE) ? 'on' : ''), 'mailOk' => mfaMailOk(), 'diag' => is_file(__DIR__ . '/diag.php'), 'cronKey' => defined('CRON_KEY') && strlen((string)CRON_KEY) >= 16, 'alert' => (defined('ALERT_WEBHOOK') && ALERT_WEBHOOK !== '') || (defined('ALERT_EMAIL') && ALERT_EMAIL !== ''),
     'secretsInConfig' => [], 'mfaAdmins' => 0, 'admins' => 0, 'plainFiles' => 0, 'plainCrf' => 0, 'plainLog' => 0, 'uploadInWeb' => strpos(realpath(updir()) ?: '', realpath($_SERVER['DOCUMENT_ROOT'] ?? '') ?: '///') === 0, 'org' => orgInfo(), 'modules' => modList(), 'php' => PHP_VERSION];
-  $cf = __DIR__ . '/config.php'; if (is_file($cf)) { $t = (string)@file_get_contents($cf); foreach (['DB_PASS', 'ANTHROPIC_API_KEY', 'NICEPAY_SECRET_KEY', 'DATA_KEY', 'CRON_KEY'] as $k) if (preg_match("/define\(\s*'" . $k . "'\s*,\s*'[^']{4,}'/", $t)) $o['secretsInConfig'][] = $k; }
+  $cf = __DIR__ . '/config.php'; if (is_file($cf)) { $t = (string)@file_get_contents($cf); foreach (['DB_PASS', 'ANTHROPIC_API_KEY', 'LLM_API_KEY', 'NICEPAY_SECRET_KEY', 'DATA_KEY', 'CRON_KEY'] as $k) if (preg_match("/define\(\s*'" . $k . "'\s*,\s*'[^']{4,}'/", $t)) $o['secretsInConfig'][] = $k; }
   try { $ad = q("SELECT id FROM irb_users WHERE role='admin' OR roles LIKE '%\"admin\"%'")->fetchAll(PDO::FETCH_COLUMN); $o['admins'] = count($ad); mfaTable(); if ($ad) $o['mfaAdmins'] = (int)q('SELECT COUNT(*) FROM irb_mfa WHERE on_at IS NOT NULL AND user_id IN (' . implode(',', array_map('intval', $ad)) . ')')->fetchColumn(); } catch (Throwable $e) {}
   try { $n = 0; foreach (q('SELECT file_key FROM irb_files')->fetchAll(PDO::FETCH_COLUMN) as $fk) { $p = fpath($fk); if ($p) { $h = fopen($p, 'rb'); $m = fread($h, 7); fclose($h); if ($m !== 'IRBENC1') $n++; } } $o['plainFiles'] = $n; } catch (Throwable $e) {}
   try { $o['plainCrf'] = (int)q("SELECT COUNT(*) FROM irb_crf_rec WHERE data NOT LIKE 'e1:%'")->fetchColumn(); $o['plainLog'] = (int)q("SELECT COUNT(*) FROM irb_crf_log WHERE (old_v IS NOT NULL AND old_v<>'' AND old_v NOT LIKE 'e1:%') OR (new_v IS NOT NULL AND new_v<>'' AND new_v NOT LIKE 'e1:%')")->fetchColumn(); } catch (Throwable $e) {}
@@ -1669,7 +1704,7 @@ case 'public':
 
 case 'me':
   $u = me();
-  out(['modules' => modList(), 'org' => orgInfo(), 'user' => $u ? array_merge(pubUser($u, true), ['mustChange' => mustChange((int)$u['id'])]) : null, 'ai' => ANTHROPIC_API_KEY !== '', 'mock' => MOCK_MODE, 'maxUploadMB' => MAX_UPLOAD_MB]);
+  out(['modules' => modList(), 'org' => orgInfo(), 'user' => $u ? array_merge(pubUser($u, true), ['mustChange' => mustChange((int)$u['id'])]) : null, 'ai' => llmOn(), 'mock' => MOCK_MODE, 'maxUploadMB' => MAX_UPLOAD_MB]);
 
 case 'find_id':
   if (!$isPost) fail('POST only', 405);
@@ -2025,7 +2060,7 @@ case 'bootstrap':
   $res = ['me' => array_merge(pubUser($u, true), ['mustChange' => mustChange((int)$u['id'])]), 'studies' => $vs, 'board' => $board, 'directory' => $dir];
   $res['modules'] = modList(); $res['org'] = orgInfo();
   if ($u['role'] === 'admin') { $res['pending'] = array_map(function ($x) { return pubUser($x, true); }, q("SELECT * FROM irb_users WHERE role='pending' ORDER BY created_at")->fetchAll()); }
-  $res['aiReview'] = defined('ANTHROPIC_API_KEY') && ANTHROPIC_API_KEY !== '';
+  $res['aiReview'] = llmOn(); $res['aiName'] = llmName(); $res['aiInternal'] = llmInternal();
   try { msgTable(); $res['msgUnread'] = (int)q('SELECT COUNT(*) FROM irb_msgs WHERE to_id=? AND read_at IS NULL AND del_to=0', [$u['id']])->fetchColumn(); } catch (Exception $e) { $res['msgUnread'] = 0; }
   $res['mailOn'] = defined('MAIL_FROM') && MAIL_FROM !== '' && function_exists('mail'); $res['smsOn'] = smsOn();
   if ($u['role'] === 'admin') { try { orgTable(); $res['orgPending'] = (int)q("SELECT COUNT(*) FROM irb_orgs WHERE status='대기'")->fetchColumn(); } catch (Exception $e) { $res['orgPending'] = 0; } }
@@ -2207,15 +2242,10 @@ case 'audit':
 
 case 'ai_map':
   need(['admin', 'researcher', 'sponsor']);
-  if (ANTHROPIC_API_KEY === '') fail('AI 매핑이 설정되지 않았습니다', 404);
+  if (!llmOn()) fail('AI 매핑이 설정되지 않았습니다', 404);
   $prompt = redactPHI(mb_substr((string)in_('prompt'), 0, 80000));
-  $ch = curl_init('https://api.anthropic.com/v1/messages');
-  curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 90,
-    CURLOPT_HTTPHEADER => ['content-type: application/json', 'x-api-key: ' . ANTHROPIC_API_KEY, 'anthropic-version: 2023-06-01'],
-    CURLOPT_POSTFIELDS => json_encode(['model' => defined('ANTHROPIC_MODEL') ? ANTHROPIC_MODEL : 'claude-sonnet-5-5', 'max_tokens' => 8000, 'messages' => [['role' => 'user', 'content' => $prompt]]], JSON_UNESCAPED_UNICODE)]);
-  $res = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
-  if ($code !== 200) fail('AI 호출 실패 (' . $code . ')', 502);
-  $j = json_decode($res, true); $text = '';
+  $j = aiPost(json_encode(['model' => defined('ANTHROPIC_MODEL') ? ANTHROPIC_MODEL : 'claude-sonnet-5-5', 'max_tokens' => 8000, 'messages' => [['role' => 'user', 'content' => $prompt]]], JSON_UNESCAPED_UNICODE), 90);
+  $text = '';
   foreach ((array)g($j, 'content', []) as $c) if (g($c, 'type') === 'text') $text .= $c['text'];
   audit('ai_map');
   out(['text' => $text]);
@@ -2424,7 +2454,7 @@ case 'staff_register':
 
 case 'ai_review':
   $u = need(['admin', 'researcher', 'sponsor', 'reviewer']);
-  if (!defined('ANTHROPIC_API_KEY') || ANTHROPIC_API_KEY === '') fail('AI 검토가 설정되지 않았습니다 (config.php에 ANTHROPIC_API_KEY 필요)');
+  if (!llmOn()) fail('AI 검토가 설정되지 않았습니다 (LLM_BASE_URL · LLM_MODEL 또는 ANTHROPIC_API_KEY 필요)');
   if (tooMany('ai_review', 20, 60)) fail('AI 검토 요청이 너무 많습니다. 잠시 후 다시 시도하세요', 429);
   $doc = in_('doc'); if (!is_array($doc)) fail('검토할 내용이 없습니다');
   $json = redactPHI(json_encode($doc, JSON_UNESCAPED_UNICODE)); if (strlen($json) > 120000) $json = substr($json, 0, 120000);
@@ -2432,8 +2462,9 @@ case 'ai_review':
   $body = json_encode(['model' => defined('AI_MODEL') ? AI_MODEL : 'claude-sonnet-5-5', 'max_tokens' => 3000, 'system' => $sys, 'messages' => [['role' => 'user', 'content' => "다음 과제 서류를 검토하세요.\n" . $json]]], JSON_UNESCAPED_UNICODE);
   $r = aiPost($body, 90);
   $txt = ''; foreach (($r['content'] ?? []) as $c) if (($c['type'] ?? '') === 'text') $txt .= $c['text'];
-  if (preg_match('/\{[\s\S]*\}/', $txt, $m)) $txt = $m[0];
-  $j = json_decode($txt, true); $out = [];
+  $j = preg_match('/\{[\s\S]*\}/', $txt, $m) ? json_decode($m[0], true) : null;
+  if (!is_array($j)) $j = aiJsonDigest($txt); /* 코드블록 · 끝 쉼표 등 형식이 깨진 응답(로컬 모델에서 흔함) */
+  $out = [];
   foreach ((array)($j['findings'] ?? []) as $f) { if (!is_array($f)) continue; $lv = in_array($f['level'] ?? '', ['상충', '누락', '확인'], true) ? $f['level'] : '확인';
     $out[] = ['level' => $lv, 'item' => mb_substr((string)($f['item'] ?? ''), 0, 60), 'problem' => mb_substr((string)($f['problem'] ?? ''), 0, 600), 'suggest' => mb_substr((string)($f['suggest'] ?? ''), 0, 400), 'step' => isset($f['step']) && is_numeric($f['step']) ? max(0, min(8, (int)$f['step'])) : null]; }
   audit('ai_review', '', count($out) . ' findings'); out(['findings' => $out]);
@@ -2441,7 +2472,7 @@ case 'ai_review':
 case 'manual_ask':
   /* 사용자 매뉴얼 AI: manual.md 내용만 근거로 답함 (로그인 사용자) */
   $u = need(['admin', 'researcher', 'sponsor', 'reviewer']);
-  if (!defined('ANTHROPIC_API_KEY') || ANTHROPIC_API_KEY === '') fail('매뉴얼 AI가 설정되지 않았습니다 (config.php 의 ANTHROPIC_API_KEY)');
+  if (!llmOn()) fail('매뉴얼 AI가 설정되지 않았습니다 (LLM_BASE_URL · LLM_MODEL 또는 ANTHROPIC_API_KEY 필요)');
   if (tooMany('manual_ask', 20, 60)) fail('질문이 너무 많습니다. 잠시 후 다시 시도하세요', 429);
   $mf = __DIR__ . '/manual.md'; $man = is_file($mf) ? orgBrand((string)file_get_contents($mf)) : ''; if ($man === '') fail('매뉴얼 파일(manual.md)이 없습니다');
   $qq = trim(redactPHI(mb_substr((string)in_('q'), 0, 600))); if ($qq === '') fail('질문을 입력하세요');
@@ -2462,7 +2493,7 @@ case 'manual_ask':
 case 'ai_digest':
   /* 알림 요약: 화면에 보이는 최근 변경·할 일 문장만 받아 요약 (개인식별정보 마스킹) */
   $u = need(['admin', 'researcher', 'sponsor', 'reviewer']);
-  if (!defined('ANTHROPIC_API_KEY') || ANTHROPIC_API_KEY === '') fail('AI 요약이 설정되지 않았습니다');
+  if (!llmOn()) fail('AI 요약이 설정되지 않았습니다');
   if (tooMany('ai_digest', 30, 60)) fail('요약 요청이 너무 많습니다. 잠시 후 다시 시도하세요', 429);
   $ev = array_slice(array_values(array_filter(array_map(function ($x) { return mb_substr(trim((string)$x), 0, 220); }, (array)in_('events', [])))), 0, 80);
   $td = array_slice(array_values(array_filter(array_map(function ($x) { return mb_substr(trim((string)$x), 0, 200); }, (array)in_('todos', [])))), 0, 30);

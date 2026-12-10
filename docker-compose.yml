@@ -11,6 +11,13 @@ services:
       DB_PASS: irb
       MOCK_MODE: "true"
       UPLOAD_DIR: /data
+      # 원내 AI 시험: .env 에 LLM_BASE_URL=http://llm:11434/v1 · LLM_MODEL=<모델> · LLM_INTERNAL=true (README 참고)
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_INTERNAL: ${LLM_INTERNAL:-}
+      LLM_TIMEOUT: ${LLM_TIMEOUT:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     depends_on: [db]
   db:
     image: mysql:8.0
@@ -23,3 +30,9 @@ services:
     volumes:
       - ./irb/sql/schema.sql:/docker-entrypoint-initdb.d/1.sql:ro
       - ./irb/sql/mock_data.sql:/docker-entrypoint-initdb.d/2.sql:ro
+  llm:   # 원내 AI 모델 서버 (선택): docker compose --profile llm up -d
+    image: ollama/ollama
+    profiles: [llm]
+    volumes: [llm:/root/.ollama]
+volumes:
+  llm:
