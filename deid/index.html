@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>익명화 도구 · 연구지원 포털</title>
+<link rel="stylesheet" href="deid.css">
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../portal/">← 포털</a>
+  <div class="brand"><span class="lg">익</span><div><b>익명화 도구</b><small>엑셀 · 사진 속 환자 식별정보 점검과 제거</small></div></div>
+  <div class="speed" id="speed"></div><div class="who" id="who" style="margin-left:14px"></div>
+</header>
+
+<div class="safe"><b><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>파일은 이 컴퓨터의 브라우저 안에서만 처리됩니다.</b> 원본 파일은 서버로 올라가지 않습니다. 서버에는 처리 기록과, 보관을 고른 경우 가명 번호 대응표만 암호화해 둡니다.</div>
+
+<div id="offBar" class="offbar" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M12 20h.01"/></svg><b>오프라인 모드</b> <span id="offWhy"></span> 파일 처리는 그대로 됩니다. 대응표 보관소 · 공유 마스킹 설정은 연결 후에 쓸 수 있습니다.</div>
+<div class="tabwrap"><nav class="tabs" id="tabs">
+  <button data-tab="home" class="on"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg>작업대</button>
+  <button data-tab="xl"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>엑셀 · CSV</button>
+  <button data-tab="img"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>사진 · PDF</button>
+  <button data-tab="dcm"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="5"/><path d="M12 7v10M7 12h10"/></svg>DICOM</button>
+  <button data-tab="fn"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 15l2 2 4-4"/></svg>파일명</button>
+  <button data-tab="tpl"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="6" y="6" width="8" height="3" fill="currentColor"/><path d="M6 13h12M6 17h8"/></svg>마스킹 설정</button>
+  <button data-tab="vault"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M12 9V7M12 17v-2M15 12h2M7 12h2"/></svg>대응표 보관소</button>
+  <button data-tab="log"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>처리 기록</button>
+  <button data-tab="help"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>사용 안내</button>
+</nav></div>
+
+<main>
+  <section id="tab-home" class="tab on"></section>
+  <section id="tab-xl" class="tab"></section>
+  <section id="tab-img" class="tab"></section>
+  <section id="tab-dcm" class="tab"></section>
+  <section id="tab-fn" class="tab"></section>
+  <section id="tab-tpl" class="tab"></section>
+  <section id="tab-vault" class="tab"></section>
+  <section id="tab-log" class="tab"></section>
+  <section id="tab-help" class="tab">
+    <div class="card prose">
+      <h2>이렇게 씁니다</h2>
+      <h3>엑셀 익명화</h3>
+      <ol>
+        <li><b>파일 고르기</b> — xlsx · xls · csv. 시트와 제목 행을 고릅니다.</li>
+        <li><b>익명화 진단</b> — 열마다 이름 · 병록번호 · 주민번호 · 연락처 · 주소 · 날짜 · 나이 같은 식별정보인지 자동으로 판별하고, 지금 상태의 재식별 위험(등급 A–D, k-익명성)을 보여 줍니다. 판별이 틀리면 열 유형을 바꿉니다.</li>
+        <li><b>처리 방법</b> — 열마다 권장 방법이 미리 골라져 있습니다 (삭제 · 가명 번호 · 마스킹 · 범주화 · 날짜 이동 · 글자 속 식별정보 지우기 · 유지).</li>
+        <li><b>변환 · 재진단</b> — 변환 후 다시 진단해 등급이 어떻게 바뀌었는지 확인하고 내려받습니다.</li>
+      </ol>
+      <h3>사진 마스킹</h3>
+      <ol>
+        <li>사진을 여러 장 고릅니다 (jpg · png · bmp · webp).</li>
+        <li><b>식별정보 점검</b> — 사진 속 글자를 읽어(OCR) 이름 · 병록번호 · 생년월일 · 연락처를 찾고, 파일명 · 촬영정보(EXIF)도 확인합니다.</li>
+        <li>찾은 곳에 가림 상자가 자동으로 생깁니다. 직접 끌어서 더하거나, 눌러서 빼거나, <b>같은 위치를 모든 사진에</b> 적용할 수 있습니다.</li>
+        <li><b>마스킹 · 재검사</b> — 가린 사진을 다시 읽어 남은 식별정보가 없는지 확인하고 ZIP으로 내려받습니다. 촬영정보는 지워지고 파일명은 일련번호로 바뀝니다.</li>
+      </ol>
+      <h3>DICOM</h3>
+      <ol><li>파일이나 폴더를 고릅니다. 환자 이름 · ID · 기관 · 사설 태그 · 화면 글자 표시 여부를 보여 줍니다.</li><li>규칙을 고릅니다 (기본: 가명 번호 · 생년 연도만 · 환자별 날짜 이동 · UID 새로 · 기관/의료진/사설 태그 삭제). 오른쪽 표에서 파일마다 무엇이 바뀌는지 미리 봅니다.</li><li>비압축 영상은 위 · 아래 띠나 마스킹 설정, 직접 그린 상자로 화면 글자를 지웁니다. 압축 영상은 머리글만 정리됩니다.</li><li>결과는 가명 번호/검사일 폴더로 나뉘어 ZIP으로 내려받습니다.</li></ol>
+      <h3>파일명</h3>
+      <ol><li>파일 · 폴더를 고르면 이름 속 이름 · 번호 · 주민번호 · 전화 · 날짜를 표시합니다.</li><li>식별 부분만 바꾸거나 모두 일련번호로 바꿉니다. 바꿀 이름은 직접 고칠 수 있습니다.</li><li>내용은 바뀌지 않으므로 사진 · PDF · DICOM은 해당 도구로 보내 내용도 처리하세요.</li></ol>
+      <h3>오프라인 (폐쇄망) 사용</h3>
+      <ul><li>한 번 연 뒤에는 이 PC에 프로그램이 저장되어 인터넷 없이도 열립니다. 서버에 닿지 않으면 자동으로 오프라인 모드가 됩니다.</li><li>오프라인 처리 기록은 이 PC에 (원본 값 없이) 잠시 모아 두었다가 연결되면 서버로 올립니다.</li></ul>
+      <h3>알아 둘 점</h3>
+      <ul>
+        <li>자동 판별은 보조 수단입니다. <b>내려받기 전에 결과를 꼭 눈으로 확인</b>하세요.</li>
+        <li>가명 번호 <b>대응표</b>(원래 번호 ↔ 가명 번호)는 재식별 열쇠라 파일로 내려받을 수 없습니다. <b>대응표 보관소</b>에 암호화해 두고, 관리책임자가 승인한 사람만 기간을 정해 조회합니다. 조회할 때마다 비밀번호 확인 · 사유 · 조회한 가명 번호가 기록되고 자료를 만든 사람에게 알림이 갑니다.</li>
+        <li>같은 장비 사진처럼 이름 · 번호 위치가 늘 같으면 <b>마스킹 설정</b>에 위치를 저장해 두세요. 크기가 맞는 사진을 올리면 자동으로 가립니다. 설정에는 상자 위치만 저장되고 사진은 저장되지 않습니다.</li>
+        <li>가명처리한 데이터를 연구 · 학습에 쓰려면 IRB · DRB 절차를 따릅니다. 처리 보고서를 첨부 자료로 쓸 수 있습니다.</li>
+        <li>사진 글자 읽기는 첫 실행 때 글자 인식 데이터(약 7MB)를 한 번 불러옵니다. 이것도 이 사이트에서 받으며 외부로 나가는 것은 없습니다.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<div id="gate" class="gate" hidden><div class="gbox"><div class="lg big">익</div><h2>익명화 도구</h2><p id="gmsg">연구지원 포털에 로그인한 뒤 이용하세요.</p><a class="btn p" href="../portal/#login">포털에서 로그인</a><p style="margin-top:14px"><button class="btn s" id="gOff">로그인 없이 이 PC에서만 쓰기 (오프라인)</button></p><p class="muted sm">오프라인에서는 대응표 보관소 · 마스킹 설정 공유를 쓸 수 없고, 처리 기록은 연결되면 올라갑니다.</p></div></div>
+<div id="toast" class="toast" hidden></div>
+<div id="busy" class="busy" hidden><div><div class="sp"></div><p id="busyMsg">처리 중…</p><div class="bar"><i id="busyBar"></i></div></div></div>
+
+<script src="vendor/xlsx.full.min.js"></script>
+<script src="vendor/jszip.min.js"></script>
+<script src="common.js"></script>
+<script src="xl.js"></script>
+<script src="img.js"></script>
+<script src="tpl.js"></script>
+<script src="vault.js"></script>
+<script src="dicom.js"></script>
+<script src="fname.js"></script>
+<script src="auto.js"></script>
+</body>
+</html>
