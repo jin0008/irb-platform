@@ -10,3 +10,5 @@ ai/storage/
 *.sql.gz
 backup*.sql
 .DS_Store
+# 로컬 설정 (LLM 주소 · 키)
+.env
