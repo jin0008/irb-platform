@@ -680,6 +680,14 @@ function llmOpenAI($body, $timeout) {
   $t = trim(preg_replace('#<think>.*?</think>#s', '', $t)); /* 추론형 로컬 모델의 생각 과정 제거 */
   return ['content' => [['type' => 'text', 'text' => $t]]];
 }
+/* 서류 검토 응답에서 지적 목록을 꺼냄. 전체 JSON이 깨졌으면(로컬 모델: 끼어든 따옴표 · 끝 쉼표) 항목 객체를 하나씩 살림 — tests/ai_json_check.php */
+function aiFindings($t) {
+  $j = preg_match('/\{[\s\S]*\}/', (string)$t, $m) ? json_decode($m[0], true) : null;
+  if (is_array($j) && isset($j['findings'])) return (array)$j['findings'];
+  $fs = []; if (preg_match_all('/\{[^{}]*\}/u', (string)$t, $mm)) foreach ($mm[0] as $o) {
+    $x = json_decode(preg_replace(['/^\s*"\s*$/m', '/,\s*\}/'], ['', '}'], $o), true); if (is_array($x) && isset($x['item'])) $fs[] = $x; }
+  return $fs;
+}
 function aiPost($body, $timeout = 60) {
   if (llmProvider() === 'openai') return llmOpenAI($body, $timeout);
   $key = trim((string)ANTHROPIC_API_KEY); $hdr = ['content-type: application/json', 'x-api-key: ' . $key, 'anthropic-version: 2023-06-01'];
@@ -2469,10 +2477,8 @@ case 'ai_review':
   $body = json_encode(['model' => defined('AI_MODEL') ? AI_MODEL : 'claude-sonnet-5-5', 'max_tokens' => 3000, 'system' => $sys, 'messages' => [['role' => 'user', 'content' => "다음 과제 서류를 검토하세요.\n" . $json]]], JSON_UNESCAPED_UNICODE);
   $r = aiPost($body, 90);
   $txt = ''; foreach (($r['content'] ?? []) as $c) if (($c['type'] ?? '') === 'text') $txt .= $c['text'];
-  $j = preg_match('/\{[\s\S]*\}/', $txt, $m) ? json_decode($m[0], true) : null;
-  if (!is_array($j)) $j = aiJsonDigest($txt); /* 코드블록 · 끝 쉼표 등 형식이 깨진 응답(로컬 모델에서 흔함) */
   $out = [];
-  foreach ((array)($j['findings'] ?? []) as $f) { if (!is_array($f)) continue; $lv = in_array($f['level'] ?? '', ['상충', '누락', '확인'], true) ? $f['level'] : '확인';
+  foreach (aiFindings($txt) as $f) { if (!is_array($f)) continue; $lv = in_array($f['level'] ?? '', ['상충', '누락', '확인'], true) ? $f['level'] : '확인';
     $out[] = ['level' => $lv, 'item' => mb_substr((string)($f['item'] ?? ''), 0, 60), 'problem' => mb_substr((string)($f['problem'] ?? ''), 0, 600), 'suggest' => mb_substr((string)($f['suggest'] ?? ''), 0, 400), 'step' => isset($f['step']) && is_numeric($f['step']) ? max(0, min(8, (int)$f['step'])) : null]; }
   audit('ai_review', '', count($out) . ' findings'); out(['findings' => $out]);
 
