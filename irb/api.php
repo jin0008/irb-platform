@@ -647,7 +647,7 @@ function aiJsonDigest($t) {
 }
 /* ---------- LLM 연결: 병원 자체 모델(OpenAI 호환 API — Ollama · vLLM 등) · GPT 등 외부 서비스, 또는 Claude ----------
  *  병원 자체 모델: LLM_BASE_URL(예 http://llm:11434/v1) + LLM_MODEL (+ LLM_API_KEY, LLM_INTERNAL=true 이면 화면에 '외부 전송 없음')
- *  Claude: ANTHROPIC_API_KEY. 둘 다 있으면 LLM_PROVIDER=openai|anthropic 으로 고름. LLM_TIMEOUT(초): 느린 원내 서버면 늘림 */
+ *  Claude: ANTHROPIC_API_KEY. 둘 다 있으면 LLM_PROVIDER=openai|anthropic 으로 고름. LLM_TIMEOUT(초): 느린 원내 서버면 늘림. LLM_REASONING=none: 생각 과정 끄기 */
 function llmProvider() {
   $p = defined('LLM_PROVIDER') ? strtolower((string)LLM_PROVIDER) : '';
   $oa = defined('LLM_BASE_URL') && LLM_BASE_URL !== '' && defined('LLM_MODEL') && LLM_MODEL !== ''; $an = ANTHROPIC_API_KEY !== '';
@@ -667,7 +667,8 @@ function llmOpenAI($body, $timeout) {
   if (defined('LLM_TIMEOUT') && (int)LLM_TIMEOUT > $timeout) $timeout = (int)LLM_TIMEOUT;
   $ch = curl_init(rtrim((string)LLM_BASE_URL, '/') . '/chat/completions');
   curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_HTTPHEADER => $hdr, CURLOPT_TIMEOUT => $timeout, CURLOPT_CONNECTTIMEOUT => 10,
-    CURLOPT_POSTFIELDS => json_encode(['model' => LLM_MODEL, 'max_tokens' => (int)($b['max_tokens'] ?? 2000), 'messages' => $msgs], JSON_UNESCAPED_UNICODE)]);
+    CURLOPT_POSTFIELDS => json_encode(['model' => LLM_MODEL, 'max_tokens' => (int)($b['max_tokens'] ?? 2000), 'messages' => $msgs]
+      + (defined('LLM_REASONING') && LLM_REASONING !== '' ? ['reasoning_effort' => (string)LLM_REASONING] : []), JSON_UNESCAPED_UNICODE)]); /* none: 추론형 모델의 생각 과정 끔 (응답 수 배 빨라짐) */
   $raw = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); $e = curl_error($ch); curl_close($ch);
   if ($raw === false || $raw === '') fail('AI 서버(' . parse_url((string)LLM_BASE_URL, PHP_URL_HOST) . ')에 연결하지 못했습니다' . ($e ? ' (' . $e . ')' : ''));
   $r = json_decode($raw, true);

@@ -17,6 +17,7 @@ services:
       LLM_API_KEY: ${LLM_API_KEY:-}
       LLM_INTERNAL: ${LLM_INTERNAL:-}
       LLM_TIMEOUT: ${LLM_TIMEOUT:-}
+      LLM_REASONING: ${LLM_REASONING:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     depends_on: [db]
   db:
@@ -33,6 +34,8 @@ services:
   llm:   # 원내 AI 모델 서버 (선택): docker compose --profile llm up -d
     image: ollama/ollama
     profiles: [llm]
+    environment:
+      OLLAMA_CONTEXT_LENGTH: "32768"   # 기본 4k면 긴 계획서가 잘림
     volumes: [llm:/root/.ollama]
 volumes:
   llm:
