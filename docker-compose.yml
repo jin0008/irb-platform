@@ -18,6 +18,7 @@ services:
       LLM_INTERNAL: ${LLM_INTERNAL:-}
       LLM_TIMEOUT: ${LLM_TIMEOUT:-}
       LLM_REASONING: ${LLM_REASONING:-}
+      LLM_MAX_CHARS: ${LLM_MAX_CHARS:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     depends_on: [db]
   db:

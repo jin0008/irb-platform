@@ -35,6 +35,7 @@ AI 기능(워드 자동 입력 · 서류 검토 · 매뉴얼 도우미 · 알림
 
 - 둘 다 설정되어 있으면 `LLM_PROVIDER=openai` 또는 `anthropic`으로 고릅니다(기본은 LLM_BASE_URL 쪽).
 - `LLM_INTERNAL=true`이면 화면에 "원내 AI · 외부 전송 없음"으로 표시됩니다. 원내 서버가 느리면 `LLM_TIMEOUT=180`(초)처럼 늘립니다.
+- 원내 모델은 한 번에 읽는 길이가 작아서 문서를 2만 자까지만 보냅니다. 컨텍스트가 큰 서버면 `LLM_MAX_CHARS=60000`처럼 늘립니다. 추론형 모델(qwen3 등)은 `LLM_REASONING=none`을 권합니다(응답이 몇 배 빨라짐).
 
 로컬에서 원내 모델 시험: `.env` 파일에 아래를 넣고 `docker compose --profile llm up -d` → `docker compose exec llm ollama pull <모델명>`
 

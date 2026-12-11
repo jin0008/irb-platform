@@ -105,7 +105,7 @@ function redactPHI($s) { $s = (string)$s;
   $s = preg_replace('/(?<!\d)\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])[1-8]\d{6}(?!\d)/', '[주민번호]', $s); /* 하이픈 없는 주민번호 */
   /* 이름표가 붙은 값만 가림 — 연구기간 날짜 · 연구자 이름은 AI 검토 · 서식 매핑에 필요해서 그대로 둠 (tests/redact_check.php) */
   $sp = '([\s"\'：:=]+)';
-  $s = preg_replace('/((?:환자|대상자|피험자|참여자)\s*(?:성명|이름|명))' . $sp . '[가-힣]{2,4}/u', '$1$2[이름]', $s);
+  $s = preg_replace('/((?:환자|대상자|피험자|참여자)\s*(?:성명|이름|명))' . $sp . '([가-힣](?:\s?[가-힣]){1,3}(?![가-힣])|[가-힣](?:\s?[가-힣]){2}(?=[가-힣]))/u', '$1$2[이름]', $s); /* '홍길동입니다' → 이름만, '홍 길동'도 */
   $s = preg_replace('/((?:등록|환자|차트|병록)번호|MRN)' . $sp . '[A-Za-z]?\d{5,10}(?!\d)/iu', '$1$2[등록번호]', $s);
   $s = preg_replace('/(생년월일|DOB)' . $sp . '(?:19|20)?\d{2}\s*[.\-\/년]\s*\d{1,2}\s*[.\-\/월]\s*\d{1,2}(?:\s*일)?/iu', '$1$2[생년월일]', $s);
   return $s; }
@@ -655,19 +655,21 @@ function llmProvider() {
   return $oa ? 'openai' : ($an ? 'anthropic' : '');
 }
 function llmOn() { return llmProvider() !== ''; }
-function llmInternal() { return llmProvider() === 'openai' && defined('LLM_INTERNAL') && LLM_INTERNAL === true; }
+function llmInternal() { return llmProvider() === 'openai' && defined('LLM_INTERNAL') && filter_var(LLM_INTERNAL, FILTER_VALIDATE_BOOLEAN); }
+/* 원내 모델은 한 번에 읽는 길이(컨텍스트)가 작음: 한글 1자 ≈ 0.65~1토큰, 32k 컨텍스트에서 출력 · 지시문 몫을 빼면 약 2만 자 */
+function llmMaxChars($cloud) { return llmProvider() === 'openai' ? (defined('LLM_MAX_CHARS') && (int)LLM_MAX_CHARS > 0 ? (int)LLM_MAX_CHARS : 20000) : $cloud; }
 function llmName() { return llmInternal() ? '원내 AI' : (llmProvider() === 'anthropic' ? 'Claude AI' : '외부 AI'); }
 /* Anthropic 형식 요청(body)을 OpenAI 호환 형식으로 바꿔 보내고, 응답은 Anthropic 모양으로 돌려줌 — 호출하는 쪽은 그대로 */
 function llmOpenAI($body, $timeout) {
   if (!function_exists('curl_init')) fail('AI 서버 연결에 PHP curl 확장이 필요합니다');
-  $b = json_decode($body, true); $txt = function ($c) { return is_array($c) ? implode("\n", array_column($c, 'text')) : (string)$c; };
+  $b = json_decode((string)$body, true); if (!is_array($b)) fail('AI 요청을 만들지 못했습니다 (문서 인코딩 오류)'); $txt = function ($c) { return is_array($c) ? implode("\n", array_column($c, 'text')) : (string)$c; };
   $msgs = []; $sys = $txt($b['system'] ?? ''); if ($sys !== '') $msgs[] = ['role' => 'system', 'content' => $sys];
   foreach ((array)($b['messages'] ?? []) as $m) $msgs[] = ['role' => $m['role'], 'content' => $txt($m['content'])];
   $hdr = ['content-type: application/json']; if (defined('LLM_API_KEY') && LLM_API_KEY !== '') $hdr[] = 'authorization: Bearer ' . LLM_API_KEY;
   if (defined('LLM_TIMEOUT') && (int)LLM_TIMEOUT > $timeout) $timeout = (int)LLM_TIMEOUT;
   $ch = curl_init(rtrim((string)LLM_BASE_URL, '/') . '/chat/completions');
   curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_HTTPHEADER => $hdr, CURLOPT_TIMEOUT => $timeout, CURLOPT_CONNECTTIMEOUT => 10,
-    CURLOPT_POSTFIELDS => json_encode(['model' => LLM_MODEL, 'max_tokens' => (int)($b['max_tokens'] ?? 2000), 'messages' => $msgs]
+    CURLOPT_POSTFIELDS => json_encode(['model' => LLM_MODEL, (stripos((string)LLM_BASE_URL, 'api.openai.com') !== false ? 'max_completion_tokens' : 'max_tokens') => (int)($b['max_tokens'] ?? 2000), 'messages' => $msgs] /* OpenAI 추론형 모델(o · gpt-5)은 max_tokens 를 거부 */
       + (defined('LLM_REASONING') && LLM_REASONING !== '' ? ['reasoning_effort' => (string)LLM_REASONING] : []), JSON_UNESCAPED_UNICODE)]); /* none: 추론형 모델의 생각 과정 끔 (응답 수 배 빨라짐) */
   $raw = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); $e = curl_error($ch); curl_close($ch);
   if ($raw === false || $raw === '') fail('AI 서버(' . parse_url((string)LLM_BASE_URL, PHP_URL_HOST) . ')에 연결하지 못했습니다' . ($e ? ' (' . $e . ')' : ''));
@@ -676,17 +678,23 @@ function llmOpenAI($body, $timeout) {
   if ($code === 429) fail('AI 사용 한도에 도달했습니다. 잠시 후 다시 시도하세요');
   $err = is_array($r) ? ($r['error'] ?? null) : 'JSON 아님';
   if ($err || $code >= 400) fail('AI 응답 오류: ' . ((is_array($err) ? (string)($err['message'] ?? '') : (string)$err) ?: 'HTTP ' . $code));
-  $t = (string)($r['choices'][0]['message']['content'] ?? '');
-  $t = trim(preg_replace('#<think>.*?</think>#s', '', $t)); /* 추론형 로컬 모델의 생각 과정 제거 */
-  return ['content' => [['type' => 'text', 'text' => $t]]];
+  $t = (string)($r['choices'][0]['message']['content'] ?? ''); $cut = ($r['choices'][0]['finish_reason'] ?? '') === 'length';
+  $t = trim(preg_replace('#<think>.*?(</think>|$)#s', '', $t)); /* 추론형 로컬 모델의 생각 과정 제거 (한도에 걸려 안 닫힌 것도) */
+  if ($t === '') fail($cut ? 'AI 응답이 길이 한도에서 끊겼습니다 — 생각 과정만 하다 끝났을 수 있습니다 (LLM_REASONING=none 권장)' : 'AI가 빈 응답을 돌려주었습니다. 다시 시도하세요');
+  return ['content' => [['type' => 'text', 'text' => $t]], 'stop_reason' => $cut ? 'max_tokens' : 'end_turn'];
 }
-/* 서류 검토 응답에서 지적 목록을 꺼냄. 전체 JSON이 깨졌으면(로컬 모델: 끼어든 따옴표 · 끝 쉼표) 항목 객체를 하나씩 살림 — tests/ai_json_check.php */
+/* 서류 검토 응답에서 지적 목록을 꺼냄. 전체 JSON이 깨졌으면(로컬 모델: 끼어든 따옴표 · 끝 쉼표) 항목 객체를 하나씩 살림.
+ *  아무것도 해석하지 못하면 null — '지적 0건(문제 없음)'과 구별하려고 — tests/ai_json_check.php */
 function aiFindings($t) {
-  $j = preg_match('/\{[\s\S]*\}/', (string)$t, $m) ? json_decode($m[0], true) : null;
+  $t = (string)$t; $j = preg_match('/\{[\s\S]*\}/', $t, $m) ? json_decode($m[0], true) : null;
   if (is_array($j) && isset($j['findings'])) return (array)$j['findings'];
-  $fs = []; if (preg_match_all('/\{[^{}]*\}/u', (string)$t, $mm)) foreach ($mm[0] as $o) {
-    $x = json_decode(preg_replace(['/^\s*"\s*$/m', '/,\s*\}/'], ['', '}'], $o), true); if (is_array($x) && isset($x['item'])) $fs[] = $x; }
-  return $fs;
+  $fs = []; $st = []; $n = strlen($t);
+  for ($i = 0; $i < $n; $i++) { /* 괄호 깊이로 객체를 찾음 — 내용에 {자리표시}가 있어도 됨 */
+    if ($t[$i] === '{') $st[] = $i;
+    elseif ($t[$i] === '}' && $st) { $a = array_pop($st); $x = json_decode(preg_replace(['/^\s*"\s*$/m', '/,\s*\}/'], ['', '}'], substr($t, $a, $i - $a + 1)), true);
+      if (is_array($x) && isset($x['item'], $x['level'])) $fs[] = $x; }
+  }
+  return $fs ?: null;
 }
 function aiPost($body, $timeout = 60) {
   if (llmProvider() === 'openai') return llmOpenAI($body, $timeout);
@@ -2258,7 +2266,7 @@ case 'audit':
 case 'ai_map':
   need(['admin', 'researcher', 'sponsor']);
   if (!llmOn()) fail('AI 매핑이 설정되지 않았습니다', 404);
-  $prompt = redactPHI(mb_substr((string)in_('prompt'), 0, 80000));
+  $prompt = redactPHI(mb_substr((string)in_('prompt'), 0, llmMaxChars(80000))); /* 지시문이 앞, 원문이 뒤라 뒤를 자름 */
   $j = aiPost(json_encode(['model' => defined('ANTHROPIC_MODEL') ? ANTHROPIC_MODEL : 'claude-sonnet-5-5', 'max_tokens' => 8000, 'messages' => [['role' => 'user', 'content' => $prompt]]], JSON_UNESCAPED_UNICODE), 90);
   $text = '';
   foreach ((array)g($j, 'content', []) as $c) if (g($c, 'type') === 'text') $text .= $c['text'];
@@ -2472,13 +2480,15 @@ case 'ai_review':
   if (!llmOn()) fail('AI 검토가 설정되지 않았습니다 (LLM_BASE_URL · LLM_MODEL 또는 ANTHROPIC_API_KEY 필요)');
   if (tooMany('ai_review', 20, 60)) fail('AI 검토 요청이 너무 많습니다. 잠시 후 다시 시도하세요', 429);
   $doc = in_('doc'); if (!is_array($doc)) fail('검토할 내용이 없습니다');
-  $json = redactPHI(json_encode($doc, JSON_UNESCAPED_UNICODE)); if (strlen($json) > 120000) $json = substr($json, 0, 120000);
+  $json = mb_substr(redactPHI(json_encode($doc, JSON_UNESCAPED_UNICODE)), 0, llmMaxChars(120000)); /* 글자 단위로 자름 — 바이트로 자르면 한글이 깨져 요청 전체가 실패 */
   $sys = "당신은 한국 병원 기관생명윤리위원회(IRB) 사무국의 서류 검토 보조자입니다. 연구계획서 입력값(protocol), 연구대상자 설명문·동의서(icf), 첨부서류 목록(attachments)을 비교해 서로 상충하거나 누락된 부분만 찾습니다. 생명윤리법·개인정보보호법·ICH-GCP 기준으로 설명문 필수 요소 누락도 지적합니다. 사소한 문체 지적은 하지 마세요. 반드시 JSON만 출력합니다: {\"findings\":[{\"level\":\"상충|누락|확인\",\"item\":\"짧은 항목명\",\"problem\":\"어느 문서의 어떤 내용이 무엇과 어떻게 다른지 구체적으로\",\"suggest\":\"수정 제안\",\"step\":단계번호(0 기본정보,2 연구내용,3 대상자,4 동의서,5 위험·개인정보,6 첨부,8 연구비)}]} 최대 15개, 중요한 것부터.";
   $body = json_encode(['model' => defined('AI_MODEL') ? AI_MODEL : 'claude-sonnet-5-5', 'max_tokens' => 3000, 'system' => $sys, 'messages' => [['role' => 'user', 'content' => "다음 과제 서류를 검토하세요.\n" . $json]]], JSON_UNESCAPED_UNICODE);
   $r = aiPost($body, 90);
   $txt = ''; foreach (($r['content'] ?? []) as $c) if (($c['type'] ?? '') === 'text') $txt .= $c['text'];
+  $fl = aiFindings($txt);
+  if ($fl === null) fail(($r['stop_reason'] ?? '') === 'max_tokens' ? 'AI 응답이 길이 한도에서 끊겨 결과를 읽지 못했습니다. 다시 시도하세요' : 'AI 응답을 해석하지 못했습니다. 다시 시도하세요');
   $out = [];
-  foreach (aiFindings($txt) as $f) { if (!is_array($f)) continue; $lv = in_array($f['level'] ?? '', ['상충', '누락', '확인'], true) ? $f['level'] : '확인';
+  foreach ($fl as $f) { if (!is_array($f)) continue; $lv = in_array($f['level'] ?? '', ['상충', '누락', '확인'], true) ? $f['level'] : '확인';
     $out[] = ['level' => $lv, 'item' => mb_substr((string)($f['item'] ?? ''), 0, 60), 'problem' => mb_substr((string)($f['problem'] ?? ''), 0, 600), 'suggest' => mb_substr((string)($f['suggest'] ?? ''), 0, 400), 'step' => isset($f['step']) && is_numeric($f['step']) ? max(0, min(8, (int)$f['step'])) : null]; }
   audit('ai_review', '', count($out) . ' findings'); out(['findings' => $out]);
 
